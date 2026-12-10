@@ -15,6 +15,18 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:kilit_not/core/di/register_module.dart' as _i975;
 import 'package:kilit_not/core/router/app_router.dart' as _i870;
 import 'package:kilit_not/core/services/lock_widget_sync_service.dart' as _i759;
+import 'package:kilit_not/features/settings/data/datasources/settings_local_datasource.dart'
+    as _i224;
+import 'package:kilit_not/features/settings/data/repositories/settings_repository_impl.dart'
+    as _i714;
+import 'package:kilit_not/features/settings/domain/repositories/settings_repository.dart'
+    as _i697;
+import 'package:kilit_not/features/settings/domain/usecases/get_settings_usecase.dart'
+    as _i348;
+import 'package:kilit_not/features/settings/domain/usecases/save_settings_usecase.dart'
+    as _i51;
+import 'package:kilit_not/features/settings/presentation/bloc/settings_bloc.dart'
+    as _i723;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -30,8 +42,29 @@ extension GetItInjectableX on _i174.GetIt {
       preResolve: true,
     );
     gh.lazySingleton<_i870.AppRouter>(() => _i870.AppRouter());
+    gh.lazySingleton<_i224.SettingsLocalDataSource>(
+      () => _i224.SettingsLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i759.LockWidgetSyncService>(
       () => _i759.NoOpLockWidgetSyncService(),
+    );
+    gh.lazySingleton<_i697.SettingsRepository>(
+      () => _i714.SettingsRepositoryImpl(gh<_i224.SettingsLocalDataSource>()),
+    );
+    gh.lazySingleton<_i51.SaveSettingsUseCase>(
+      () => _i51.SaveSettingsUseCase(
+        gh<_i697.SettingsRepository>(),
+        gh<_i759.LockWidgetSyncService>(),
+      ),
+    );
+    gh.lazySingleton<_i348.GetSettingsUseCase>(
+      () => _i348.GetSettingsUseCase(gh<_i697.SettingsRepository>()),
+    );
+    gh.factory<_i723.SettingsBloc>(
+      () => _i723.SettingsBloc(
+        gh<_i348.GetSettingsUseCase>(),
+        gh<_i51.SaveSettingsUseCase>(),
+      ),
     );
     return this;
   }

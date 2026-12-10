@@ -4,6 +4,7 @@ import 'package:kilit_not/core/constants/app_strings.dart';
 import 'package:kilit_not/core/router/app_routes.dart';
 import 'package:kilit_not/core/theme/app_spacing.dart';
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_not/features/splash/presentation/pages/splash_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Uygulamanın merkezi GoRouter yapılandırması.
@@ -15,10 +16,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.splash,
         name: AppRoutes.splash,
-        builder: (context, state) => const _PhasePlaceholderPage(
-          title: AppStrings.appName,
-          subtitle: AppStrings.splashTagline,
-        ),
+        builder: (context, state) => const SplashPage(),
       ),
       GoRoute(
         path: AppRoutes.home,

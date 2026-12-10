@@ -1,0 +1,50 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kilit_not/core/constants/app_strings.dart';
+import 'package:kilit_not/core/di/injection.dart';
+import 'package:kilit_not/core/router/app_router.dart';
+import 'package:kilit_not/core/theme/app_theme.dart';
+import 'package:kilit_not/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:kilit_not/features/settings/presentation/bloc/settings_event.dart';
+import 'package:kilit_not/features/settings/presentation/bloc/settings_state.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Uygulamanın kök widget'ı; merkezi tema ve BLoC sağlayıcılarını yönetir.
+class KilitNotApp extends StatelessWidget {
+  const KilitNotApp({
+    super.key,
+    this.settingsBloc,
+    this.router,
+  });
+
+  final SettingsBloc? settingsBloc;
+  final GoRouter? router;
+
+  @override
+  Widget build(BuildContext context) {
+    final appRouter = router ?? getIt<AppRouter>().router;
+
+    return MultiBlocProvider(
+      providers: [
+        if (settingsBloc != null)
+          BlocProvider<SettingsBloc>.value(value: settingsBloc!)
+        else
+          BlocProvider<SettingsBloc>(
+            create: (_) => getIt<SettingsBloc>()..add(const SettingsLoaded()),
+          ),
+      ],
+      child: BlocBuilder<SettingsBloc, SettingsState>(
+        builder: (context, state) {
+          return MaterialApp.router(
+            title: AppStrings.appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: state.themeMode,
+            routerConfig: appRouter,
+          );
+        },
+      ),
+    );
+  }
+}
