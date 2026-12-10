@@ -13,9 +13,14 @@ Telefonun kilit ve ana ekranında her an göz önünde duran tek bir notu ve yap
 [![State Management](https://img.shields.io/badge/State-BLoC-blueviolet)](https://bloclibrary.dev)
 [![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture-2C694E)](#mimari-ve-veri-akışı)
 [![Platforms](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-B84A2E)](#native-widget-kurulumu)
+[![Son Sürüm](https://img.shields.io/github/v/release/ekrem-bas/Kilit-Notum?label=Son%20S%C3%BCr%C3%BCm&color=973319)](https://github.com/ekrem-bas/Kilit-Notum/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-973319)](LICENSE)
 
-[Özellikler](#özellikler) • [Ekran Görüntüleri](#ekran-görüntüleri) • [Tasarım Sistemi](#tasarım-sistemi) • [Mimari](#mimari-ve-veri-akışı) • [Kurulum](#kurulum-ve-çalıştırma) • [Native Widget Kurulumu](#native-widget-kurulumu)
+<br />
+
+[![Android APK İndir](https://img.shields.io/badge/Android%20APK-%C4%B0ndir%20%28Son%20S%C3%BCr%C3%BCm%29-2C694E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/ekrem-bas/Kilit-Notum/releases/latest/download/Kilit-Notum.apk)
+
+[İndir](#indirme) • [Özellikler](#özellikler) • [Ekran Görüntüleri](#ekran-görüntüleri) • [Tasarım Sistemi](#tasarım-sistemi) • [Mimari](#mimari-ve-veri-akışı) • [Kurulum](#kurulum-ve-çalıştırma) • [Native Widget Kurulumu](#native-widget-kurulumu)
 
 </div>
 
@@ -26,6 +31,17 @@ Telefonun kilit ve ana ekranında her an göz önünde duran tek bir notu ve yap
 **Kilit Notum**, karmaşık klasör ve etiket yığınları yerine tek bir odaklı not alanına odaklanır. **Warm Paper & Terracotta** tasarım sistemiyle sıcak, kağıt hissiyatlı ve dikkat dağıtmayan bir okuma/yazma deneyimi sunar; yoğun gölgeler yerine düz tonal katmanlar ve ince kenarlıklarla sade bir araç estetiği kurar.
 
 Uygulama içi editörde hazırladığınız zengin metinler, satır içi yuvarlak yapılacak kutucukları (`☐` / `☑`) ve yapılandırılmış To-Do listeleri `home_widget` köprüsü aracılığıyla doğrudan Android ana/kilit ekranı widget'larına (ve Xcode üzerinden etkinleştirilebilen iOS WidgetKit extension şablonuna) senkronize edilir.
+
+---
+
+## İndirme
+
+Android cihazınıza doğrudan kurulum için en güncel kararlı sürüm APK dosyasını tek tıkla indirebilirsiniz:
+
+- **[Kilit-Notum.apk — En Güncel Sürümü İndir](https://github.com/ekrem-bas/Kilit-Notum/releases/latest/download/Kilit-Notum.apk)**
+- Sürüm notlarını ve önceki sürümleri görmek için: [GitHub Releases](https://github.com/ekrem-bas/Kilit-Notum/releases)
+
+> **Not:** İndirdiğiniz `.apk` dosyasını açarken Android sizden tarayıcı veya dosya yöneticisi için *"Bilinmeyen uygulamalardan yükle"* iznini onaylamanızı isteyebilir.
 
 ---
 
