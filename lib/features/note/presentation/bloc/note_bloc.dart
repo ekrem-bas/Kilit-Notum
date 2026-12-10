@@ -90,7 +90,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     Emitter<NoteState> emit,
   ) {
     final nextSize = state.note.fontSize + EditorConstants.fontSizeStep;
-    _emitEditedNote(state.note.copyWith(fontSize: nextSize), emit);
+    _updateFontSize(nextSize, emit);
   }
 
   void _onFontSizeDecreased(
@@ -98,6 +98,23 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     Emitter<NoteState> emit,
   ) {
     final nextSize = state.note.fontSize - EditorConstants.fontSizeStep;
+    _updateFontSize(nextSize, emit);
+  }
+
+  void _updateFontSize(double nextSize, Emitter<NoteState> emit) {
+    if (state.note.isEmpty && state.savedNote.isEmpty) {
+      final updatedEmpty = state.note.copyWith(fontSize: nextSize);
+      emit(
+        state.copyWith(
+          status: NoteStatus.loaded,
+          note: updatedEmpty,
+          savedNote: updatedEmpty,
+          isJustUpdated: false,
+          clearError: true,
+        ),
+      );
+      return;
+    }
     _emitEditedNote(state.note.copyWith(fontSize: nextSize), emit);
   }
 
@@ -190,6 +207,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     NoteSaved event,
     Emitter<NoteState> emit,
   ) async {
+    if (!state.canSave) return;
     _autoSaveTimer?.cancel();
     emit(state.copyWith(status: NoteStatus.saving, clearError: true));
     final noteToSave = state.note.copyWith(updatedAt: DateTime.now());
@@ -227,7 +245,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     NoteAutoSaved event,
     Emitter<NoteState> emit,
   ) async {
-    if (!state.hasUnsavedChanges || state.status == NoteStatus.saving) return;
+    if (!state.canSave) return;
     final noteToSave = state.note.copyWith(updatedAt: DateTime.now());
     try {
       await _saveNoteUseCase(noteToSave);
@@ -266,11 +284,12 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     emit(state.copyWith(status: NoteStatus.saving, clearError: true));
     try {
       await _clearNoteUseCase();
+      final preserved = NoteEntity(fontSize: state.note.fontSize);
       emit(
         state.copyWith(
           status: NoteStatus.loaded,
-          note: NoteEntity.empty,
-          savedNote: NoteEntity.empty,
+          note: preserved,
+          savedNote: preserved,
           showSaveFeedback: false,
           isJustUpdated: false,
         ),
@@ -295,7 +314,8 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
       ),
     );
     _autoSaveTimer?.cancel();
-    if (updatedNote != state.savedNote) {
+    if (updatedNote != state.savedNote &&
+        !(updatedNote.isEmpty && state.savedNote.isEmpty)) {
       _autoSaveTimer = Timer(
         EditorConstants.autoSaveDebounce,
         () {

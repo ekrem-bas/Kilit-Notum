@@ -26,6 +26,11 @@ class LockWallpaperBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
+        ColoredBox(
+          color: isDark
+              ? colorScheme.surfaceContainerLowest
+              : colorScheme.inverseSurface,
+        ),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

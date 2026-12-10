@@ -35,27 +35,34 @@ class LiveWidgetPreviewSection extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             borderRadius: AppRadii.borderXl,
+            color: context.colorScheme.inverseSurface,
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: AppRadii.borderXl,
             border: Border.all(
               color: context.colorScheme.outlineVariant,
               width: AppSpacing.borderWidth,
             ),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onOpenFullPreview,
-            borderRadius: AppRadii.borderXl,
-            child: Stack(
-              children: [
-                const Positioned.fill(child: LockWallpaperBackdrop()),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.gutterLg),
-                  child: LockNoteWidgetCard(
-                    note: note,
-                    settings: settings,
-                    compact: true,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onOpenFullPreview,
+              borderRadius: AppRadii.borderXl,
+              child: Stack(
+                children: [
+                  const Positioned.fill(child: LockWallpaperBackdrop()),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.gutterLg),
+                    child: LockNoteWidgetCard(
+                      note: note,
+                      settings: settings,
+                      compact: true,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

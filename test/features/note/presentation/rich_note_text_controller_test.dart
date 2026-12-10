@@ -284,6 +284,46 @@ void main() {
       expect(controller.selection.baseOffset, 7);
     });
 
+    test(
+      'pressing Enter on middle checkbox or bullet line before trailing lines inserts prefix below',
+      () {
+        final checkboxController = RichNoteTextController(
+          initialSegments: const [
+            StyledSegmentEntity(text: '1. satır\n☐ 2. satır\n3. satır'),
+          ],
+        );
+
+        // "1. satır\n☐ 2. satır" sonu = indeks 19 (hemen ardından "\n3. satır" geliyor).
+        checkboxController.value = const TextEditingValue(
+          text: '1. satır\n☐ 2. satır\n\n3. satır',
+          selection: TextSelection.collapsed(offset: 20),
+        );
+
+        expect(
+          checkboxController.text,
+          '1. satır\n☐ 2. satır\n☐ \n3. satır',
+        );
+        expect(checkboxController.selection.baseOffset, 22);
+
+        final bulletController = RichNoteTextController(
+          initialSegments: const [
+            StyledSegmentEntity(text: '1. satır\n• 2. satır\n3. satır'),
+          ],
+        );
+
+        bulletController.value = const TextEditingValue(
+          text: '1. satır\n• 2. satır\n\n3. satır',
+          selection: TextSelection.collapsed(offset: 20),
+        );
+
+        expect(
+          bulletController.text,
+          '1. satır\n• 2. satır\n• \n3. satır',
+        );
+        expect(bulletController.selection.baseOffset, 22);
+      },
+    );
+
     test('isCurrentLineCheckbox and isCurrentLineBullet track cursor line mode',
         () {
       final controller = RichNoteTextController(
@@ -366,5 +406,31 @@ void main() {
         );
       },
     );
+
+    test('increaseFontSize and decreaseFontSize affect only selection or subsequent typing', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: 'Merhaba Dünya')],
+      );
+
+      controller.selection = const TextSelection(baseOffset: 8, extentOffset: 13);
+      controller.increaseFontSize(16.0);
+
+      final segments = controller.toSegments();
+      expect(segments, hasLength(2));
+      expect(segments[0].text, 'Merhaba ');
+      expect(segments[0].style.fontSize, isNull);
+      expect(segments[1].text, 'Dünya');
+      expect(segments[1].style.fontSize, 18.0);
+
+      controller.selection = const TextSelection.collapsed(offset: 13);
+      controller.increaseFontSize(16.0);
+      controller.value = const TextEditingValue(
+        text: 'Merhaba Dünya!',
+        selection: TextSelection.collapsed(offset: 14),
+      );
+      final updated = controller.toSegments();
+      expect(updated.last.text, '!');
+      expect(updated.last.style.fontSize, 20.0);
+    });
   });
 }

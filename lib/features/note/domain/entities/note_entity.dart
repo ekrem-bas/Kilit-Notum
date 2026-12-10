@@ -84,6 +84,7 @@ class NoteEntity extends Equatable {
                 'isStrikethrough': s.style.isStrikethrough,
                 'inkColor': s.style.inkColor.storageKey,
                 'highlightColor': s.style.highlightColor.storageKey,
+                if (s.style.fontSize != null) 'fontSize': s.style.fontSize,
               },
             )
             .toList(growable: false),

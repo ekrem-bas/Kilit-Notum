@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
 import android.text.style.AlignmentSpan
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
@@ -162,8 +163,8 @@ object KilitNotWidgetHelper {
         palette: WidgetPalette,
     ): List<WidgetRow> {
         if (noteJson == null) return emptyList()
-        val fontSize = noteJson.optDouble("fontSize", 15.0)
-            .coerceIn(13.0, 18.0)
+        val fontSize = noteJson.optDouble("fontSize", 16.0)
+            .coerceIn(12.0, 24.0)
             .toFloat()
         val alignment = noteJson.optString("alignment", "left")
         val segments = noteJson.optJSONArray("segments")
@@ -197,7 +198,7 @@ object KilitNotWidgetHelper {
                 val end = builder.length
 
                 builder.setSpan(
-                    RelativeSizeSpan(1.15f),
+                    RelativeSizeSpan(1.4f),
                     0,
                     1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
@@ -252,12 +253,19 @@ object KilitNotWidgetHelper {
             val isStrikethrough: Boolean,
             val inkKey: String,
             val highlightKey: String,
+            val fontSize: Float?,
         )
 
         val lines = mutableListOf<MutableList<StyledPart>>(mutableListOf())
         for (i in 0 until segments.length()) {
             val obj = segments.optJSONObject(i) ?: continue
             val text = obj.optString("text", "")
+            val rawFontSize = obj.optDouble("fontSize", Double.NaN)
+            val partFontSize = if (rawFontSize.isNaN()) {
+                null
+            } else {
+                rawFontSize.coerceIn(12.0, 24.0).toFloat()
+            }
             val parts = text.split('\n')
             for (p in parts.indices) {
                 if (parts[p].isNotEmpty()) {
@@ -270,6 +278,7 @@ object KilitNotWidgetHelper {
                             isStrikethrough = obj.optBoolean("isStrikethrough", false),
                             inkKey = obj.optString("inkColor", "default"),
                             highlightKey = obj.optString("highlightColor", "none"),
+                            fontSize = partFontSize,
                         ),
                     )
                 }
@@ -348,11 +357,19 @@ object KilitNotWidgetHelper {
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
                     )
                 }
+                if (part.fontSize != null) {
+                    builder.setSpan(
+                        AbsoluteSizeSpan(part.fontSize.roundToInt(), true),
+                        start,
+                        end,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                    )
+                }
             }
 
             if ((isChecked || isUnchecked) && builder.isNotEmpty()) {
                 builder.setSpan(
-                    RelativeSizeSpan(1.15f),
+                    RelativeSizeSpan(1.4f),
                     0,
                     1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,

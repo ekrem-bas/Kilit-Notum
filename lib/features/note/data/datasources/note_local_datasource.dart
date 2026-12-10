@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
+import 'package:kilit_not/core/constants/editor_constants.dart';
 import 'package:kilit_not/core/constants/storage_keys.dart';
 import 'package:kilit_not/features/note/data/models/note_model.dart';
 import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
@@ -21,9 +22,15 @@ class NoteLocalDataSourceImpl implements NoteLocalDataSource {
 
   @override
   Future<NoteModel> getNote() async {
+    final preferredFontSize = _preferences
+            .getDouble(StorageKeys.preferredFontSize)
+            ?.clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
+            .toDouble() ??
+        EditorConstants.defaultFontSize;
+
     final raw = _preferences.getString(StorageKeys.noteData);
     if (raw == null || raw.isEmpty) {
-      return NoteModel.fromEntity(NoteEntity.empty);
+      return NoteModel.fromEntity(NoteEntity(fontSize: preferredFontSize));
     }
 
     try {
@@ -35,16 +42,20 @@ class NoteLocalDataSourceImpl implements NoteLocalDataSource {
         return NoteModel.fromJson(Map<String, dynamic>.from(decoded));
       }
     } on FormatException {
-      return NoteModel.fromEntity(NoteEntity.empty);
+      return NoteModel.fromEntity(NoteEntity(fontSize: preferredFontSize));
     } on TypeError {
-      return NoteModel.fromEntity(NoteEntity.empty);
+      return NoteModel.fromEntity(NoteEntity(fontSize: preferredFontSize));
     }
 
-    return NoteModel.fromEntity(NoteEntity.empty);
+    return NoteModel.fromEntity(NoteEntity(fontSize: preferredFontSize));
   }
 
   @override
   Future<void> saveNote(NoteModel model) async {
+    await _preferences.setDouble(
+      StorageKeys.preferredFontSize,
+      model.fontSize,
+    );
     await _preferences.setString(
       StorageKeys.noteData,
       jsonEncode(model.toJson()),

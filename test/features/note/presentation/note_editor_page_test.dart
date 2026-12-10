@@ -55,14 +55,14 @@ void main() {
   }
 
   testWidgets(
-    'renders empty state with 17px badge and disabled save button initially',
+    'renders empty state with 16px badge and disabled save button initially',
     (tester) async {
       await tester.pumpWidget(buildTestablePage());
       await tester.pumpAndSettle();
 
       expect(find.text(AppStrings.emptyStateTitle), findsOneWidget);
       expect(find.text(AppStrings.startWithTodo), findsOneWidget);
-      expect(find.text('17px'), findsOneWidget);
+      expect(find.text('16px'), findsOneWidget);
 
       final saveButton = tester.widget<FilledButton>(
         find.ancestor(
@@ -145,7 +145,7 @@ void main() {
       await tester.tap(find.byTooltip(AppStrings.increaseFont));
       await tester.pump();
 
-      expect(find.text('19px'), findsOneWidget);
+      expect(find.text('18px'), findsOneWidget);
 
       await tester.tap(find.text(AppStrings.save));
       await tester.pump();
@@ -201,7 +201,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('19:30'), findsOneWidget);
-      expect(find.text('17px'), findsOneWidget);
+      expect(find.text('16px'), findsOneWidget);
       expect(find.byTooltip(AppStrings.clearNote), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -312,6 +312,34 @@ void main() {
 
       verify(() => saveNoteUseCase(any())).called(1);
       expect(controller.selection, const TextSelection.collapsed(offset: middleOffset));
+    },
+  );
+
+  testWidgets(
+    'does not enable save or auto-save when changing font size or alignment on empty note',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip(AppStrings.increaseFont));
+      await tester.pump();
+      expect(find.text('18px'), findsOneWidget);
+
+      await tester.tap(find.byTooltip(AppStrings.alignCenter));
+      await tester.pump();
+
+      final saveButton = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text(AppStrings.save),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(saveButton.onPressed, isNull);
+
+      await tester.pump(
+        EditorConstants.autoSaveDebounce + const Duration(milliseconds: 100),
+      );
+      verifyNever(() => saveNoteUseCase(any()));
     },
   );
 

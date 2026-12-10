@@ -51,6 +51,7 @@ class SegmentStyle extends Equatable {
     this.isStrikethrough = false,
     this.inkColor = NoteInkColor.defaultInk,
     this.highlightColor = NoteHighlightColor.none,
+    this.fontSize,
   });
 
   static const SegmentStyle plain = SegmentStyle();
@@ -61,6 +62,7 @@ class SegmentStyle extends Equatable {
   final bool isStrikethrough;
   final NoteInkColor inkColor;
   final NoteHighlightColor highlightColor;
+  final double? fontSize;
 
   bool get isPlain => this == plain;
 
@@ -71,6 +73,8 @@ class SegmentStyle extends Equatable {
     bool? isStrikethrough,
     NoteInkColor? inkColor,
     NoteHighlightColor? highlightColor,
+    double? fontSize,
+    bool clearFontSize = false,
   }) {
     return SegmentStyle(
       isBold: isBold ?? this.isBold,
@@ -79,6 +83,7 @@ class SegmentStyle extends Equatable {
       isStrikethrough: isStrikethrough ?? this.isStrikethrough,
       inkColor: inkColor ?? this.inkColor,
       highlightColor: highlightColor ?? this.highlightColor,
+      fontSize: clearFontSize ? null : (fontSize ?? this.fontSize),
     );
   }
 
@@ -90,6 +95,7 @@ class SegmentStyle extends Equatable {
         isStrikethrough,
         inkColor,
         highlightColor,
+        fontSize,
       ];
 }
 

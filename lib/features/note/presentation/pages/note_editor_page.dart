@@ -168,22 +168,29 @@ class _NoteEditorPageState extends State<NoteEditorPage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            NoteMetaRow(
-                              date: note.updatedAt ?? DateTime.now(),
-                              fontSize: note.fontSize,
-                              reminderTime: note.reminderTime,
-                              canClear:
-                                  !state.isEmptyNote ||
-                                  !state.savedNote.isEmpty,
-                              onPickReminderTime: () => _pickReminderTime(
-                                context,
-                                note.reminderTime,
-                              ),
-                              onClearReminderTime: () => noteBloc.add(
-                                const NoteReminderTimeChanged(null),
-                              ),
-                              onClearNote: () =>
-                                  noteBloc.add(const NoteCleared()),
+                            ListenableBuilder(
+                              listenable: _bodyController,
+                              builder: (context, _) {
+                                return NoteMetaRow(
+                                  date: note.updatedAt ?? DateTime.now(),
+                                  fontSize:
+                                      _bodyController.activeStyle.fontSize ??
+                                      note.fontSize,
+                                  reminderTime: note.reminderTime,
+                                  canClear:
+                                      !state.isEmptyNote ||
+                                      !state.savedNote.isEmpty,
+                                  onPickReminderTime: () => _pickReminderTime(
+                                    context,
+                                    note.reminderTime,
+                                  ),
+                                  onClearReminderTime: () => noteBloc.add(
+                                    const NoteReminderTimeChanged(null),
+                                  ),
+                                  onClearNote: () =>
+                                      noteBloc.add(const NoteCleared()),
+                                );
+                              },
                             ),
                             const SizedBox(height: AppSpacing.gutterLg),
                             NoteEditorBody(
@@ -227,16 +234,26 @@ class _NoteEditorPageState extends State<NoteEditorPage>
               ListenableBuilder(
                 listenable: _bodyController,
                 builder: (context, _) {
+                  final activeFontSize =
+                      _bodyController.activeStyle.fontSize ?? note.fontSize;
                   return FormattingToolbar(
-                    fontSize: note.fontSize,
+                    fontSize: activeFontSize,
                     activeStyle: _bodyController.activeStyle,
                     alignment: note.alignment,
                     isCheckboxActive: _bodyController.isCurrentLineCheckbox,
                     isBulletActive: _bodyController.isCurrentLineBullet,
-                    onDecreaseFont: () =>
-                        noteBloc.add(const NoteFontSizeDecreased()),
-                    onIncreaseFont: () =>
-                        noteBloc.add(const NoteFontSizeIncreased()),
+                    onDecreaseFont: () {
+                      _bodyController.decreaseFontSize(note.fontSize);
+                      if (_bodyController.text.isEmpty) {
+                        noteBloc.add(const NoteFontSizeDecreased());
+                      }
+                    },
+                    onIncreaseFont: () {
+                      _bodyController.increaseFontSize(note.fontSize);
+                      if (_bodyController.text.isEmpty) {
+                        noteBloc.add(const NoteFontSizeIncreased());
+                      }
+                    },
                     onToggleBold: _bodyController.toggleBold,
                     onToggleItalic: _bodyController.toggleItalic,
                     onToggleUnderline: _bodyController.toggleUnderline,

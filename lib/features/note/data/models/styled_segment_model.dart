@@ -1,3 +1,4 @@
+import 'package:kilit_not/core/constants/editor_constants.dart';
 import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
 
 /// `StyledSegmentEntity` için JSON serileştirme modeli.
@@ -15,6 +16,14 @@ class StyledSegmentModel extends StyledSegmentEntity {
   }
 
   factory StyledSegmentModel.fromJson(Map<String, dynamic> json) {
+    final rawFontSize = json['fontSize'];
+    final parsedFontSize = rawFontSize is num
+        ? rawFontSize
+            .toDouble()
+            .clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
+            .toDouble()
+        : null;
+
     return StyledSegmentModel(
       text: json['text'] is String ? json['text'] as String : '',
       style: SegmentStyle(
@@ -29,6 +38,7 @@ class StyledSegmentModel extends StyledSegmentEntity {
         highlightColor: NoteHighlightColor.fromStorageKey(
           json['highlightColor'] as String?,
         ),
+        fontSize: parsedFontSize,
       ),
     );
   }
@@ -41,5 +51,6 @@ class StyledSegmentModel extends StyledSegmentEntity {
         'isStrikethrough': style.isStrikethrough,
         'inkColor': style.inkColor.storageKey,
         'highlightColor': style.highlightColor.storageKey,
+        if (style.fontSize != null) 'fontSize': style.fontSize,
       };
 }

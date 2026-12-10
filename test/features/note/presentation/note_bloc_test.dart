@@ -180,5 +180,42 @@ void main() {
         verify(() => clearNoteUseCase()).called(1);
       },
     );
+
+    blocTest<NoteBloc, NoteState>(
+      'does not enable canSave or auto-save when font size or alignment changes on empty note',
+      build: buildBloc,
+      act: (bloc) {
+        bloc
+          ..add(const NoteFontSizeIncreased())
+          ..add(const NoteAlignmentChanged(NoteTextAlignment.center));
+      },
+      wait: EditorConstants.autoSaveDebounce + const Duration(milliseconds: 50),
+      verify: (bloc) {
+        expect(bloc.state.canSave, isFalse);
+        expect(
+          bloc.state.note.fontSize,
+          EditorConstants.defaultFontSize + EditorConstants.fontSizeStep,
+        );
+        verifyNever(() => saveNoteUseCase(any()));
+      },
+    );
+
+    blocTest<NoteBloc, NoteState>(
+      'preserves font size when clearing a non-empty note',
+      build: buildBloc,
+      act: (bloc) {
+        bloc
+          ..add(const NoteTitleChanged('Başlık'))
+          ..add(const NoteFontSizeIncreased())
+          ..add(const NoteCleared());
+      },
+      verify: (bloc) {
+        expect(bloc.state.note.isEmpty, isTrue);
+        expect(
+          bloc.state.note.fontSize,
+          EditorConstants.defaultFontSize + EditorConstants.fontSizeStep,
+        );
+      },
+    );
   });
 }

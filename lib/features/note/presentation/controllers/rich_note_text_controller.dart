@@ -1,3 +1,4 @@
+import 'package:kilit_not/core/constants/editor_constants.dart';
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
 import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
 import 'package:material_ui/material_ui.dart';
@@ -176,6 +177,34 @@ class RichNoteTextController extends TextEditingController {
     _applyStyleTransform((_) => SegmentStyle.plain);
   }
 
+  /// Seçili metnin veya imleçten sonraki yazının font boyutunu artırır.
+  void increaseFontSize(double fallbackFontSize) =>
+      _stepFontSize(EditorConstants.fontSizeStep, fallbackFontSize);
+
+  /// Seçili metnin veya imleçten sonraki yazının font boyutunu azaltır.
+  void decreaseFontSize(double fallbackFontSize) =>
+      _stepFontSize(-EditorConstants.fontSizeStep, fallbackFontSize);
+
+  void _stepFontSize(double delta, double fallbackFontSize) {
+    final range = _normalizedSelectionRange();
+    if (range != null) {
+      _applyStyleTransform((s) {
+        final current = s.fontSize ?? fallbackFontSize;
+        final next = (current + delta)
+            .clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
+            .toDouble();
+        return s.copyWith(fontSize: next);
+      });
+      return;
+    }
+
+    final current = _activeStyle.fontSize ?? fallbackFontSize;
+    final next = (current + delta)
+        .clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
+        .toDouble();
+    _applyStyleTransform((s) => s.copyWith(fontSize: next));
+  }
+
   /// İmlecin bulunduğu satıra `• ` madde işareti ekler veya varsa kaldırır.
   void toggleBulletOnCurrentLine() {
     final currentText = value.text;
@@ -319,14 +348,17 @@ class RichNoteTextController extends TextEditingController {
   ) {
     if (!newSelection.isValid || !newSelection.isCollapsed) return false;
 
-    final (prefix, suffix) = _computeCommonAffixes(oldText, newText);
-    final removedCount = oldText.length - prefix - suffix;
-    final insertedText = newText.substring(prefix, newText.length - suffix);
+    final insertOffset = newSelection.baseOffset - 1;
+    if (insertOffset < 0 ||
+        insertOffset > oldText.length ||
+        newText.length != oldText.length + 1 ||
+        newText.codeUnitAt(insertOffset) != 0x20) {
+      return false;
+    }
 
-    if (removedCount != 0 || insertedText != ' ') return false;
-
-    final lineStart = _lineStartForOffset(oldText, prefix);
-    if (prefix != lineStart + 1 || oldText.codeUnitAt(lineStart) != 0x2D) {
+    final lineStart = _lineStartForOffset(oldText, insertOffset);
+    if (insertOffset != lineStart + 1 ||
+        oldText.codeUnitAt(lineStart) != 0x2D) {
       return false;
     }
 
@@ -350,13 +382,15 @@ class RichNoteTextController extends TextEditingController {
   ) {
     if (!newSelection.isValid || !newSelection.isCollapsed) return false;
 
-    final (prefix, suffix) = _computeCommonAffixes(oldText, newText);
-    final removedCount = oldText.length - prefix - suffix;
-    final insertedText = newText.substring(prefix, newText.length - suffix);
+    final insertOffset = newSelection.baseOffset - 1;
+    if (insertOffset < 0 ||
+        insertOffset > oldText.length ||
+        newText.length != oldText.length + 1 ||
+        newText.codeUnitAt(insertOffset) != 0x0A) {
+      return false;
+    }
 
-    if (removedCount != 0 || insertedText != '\n') return false;
-
-    final prevLineStart = _lineStartForOffset(oldText, prefix);
+    final prevLineStart = _lineStartForOffset(oldText, insertOffset);
     final String? continuationPrefix;
     if (oldText.startsWith(uncheckedBoxPrefix, prevLineStart) ||
         oldText.startsWith(checkedBoxPrefix, prevLineStart)) {
@@ -368,27 +402,28 @@ class RichNoteTextController extends TextEditingController {
     }
 
     final contentStart = prevLineStart + 2;
-    if (prefix < contentStart) return false;
+    if (insertOffset < contentStart) return false;
 
-    final lineContent = oldText.substring(contentStart, prefix);
+    final lineContent = oldText.substring(contentStart, insertOffset);
     _alignStylesLength(oldText.length);
 
     if (lineContent.trim().isEmpty) {
       // Boş checkbox veya bullet satırında tekrar Enter -> öneki kaldır.
-      final nextText = oldText.replaceRange(prevLineStart, prefix, '');
-      _charStyles.removeRange(prevLineStart, prefix);
+      final nextText = oldText.replaceRange(prevLineStart, insertOffset, '');
+      _charStyles.removeRange(prevLineStart, insertOffset);
       _commitProgrammaticValue(nextText, prevLineStart);
       return true;
     }
 
     // Dolu checkbox veya bullet satırında Enter -> alt satıra yeni önek ekle.
     final continuation = '\n$continuationPrefix';
-    final nextText = oldText.replaceRange(prefix, prefix, continuation);
+    final nextText =
+        oldText.replaceRange(insertOffset, insertOffset, continuation);
     _charStyles.insertAll(
-      prefix,
+      insertOffset,
       List<SegmentStyle>.filled(continuation.length, SegmentStyle.plain),
     );
-    _commitProgrammaticValue(nextText, prefix + continuation.length);
+    _commitProgrammaticValue(nextText, insertOffset + continuation.length);
     return true;
   }
 
@@ -561,7 +596,9 @@ class RichNoteTextController extends TextEditingController {
     required _InlineCheckboxRole role,
     required bool isComposing,
   }) {
-    final baseFontSize = baseStyle.fontSize ?? 17.0;
+    final baseFontSize = segmentStyle.fontSize ??
+        baseStyle.fontSize ??
+        EditorConstants.defaultFontSize;
     if (role == _InlineCheckboxRole.uncheckedGlyph) {
       return baseStyle.copyWith(
         fontFamily: Icons.radio_button_unchecked.fontFamily,
@@ -620,6 +657,7 @@ class RichNoteTextController extends TextEditingController {
     };
 
     return baseStyle.copyWith(
+      fontSize: segmentStyle.fontSize ?? baseStyle.fontSize,
       fontWeight: segmentStyle.isBold ? FontWeight.w700 : baseStyle.fontWeight,
       fontStyle: segmentStyle.isItalic ? FontStyle.italic : FontStyle.normal,
       decoration: decorations.isEmpty

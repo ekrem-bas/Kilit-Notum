@@ -23,7 +23,10 @@ class NoteState extends Equatable {
 
   bool get hasUnsavedChanges => note != savedNote;
 
-  bool get canSave => hasUnsavedChanges && status != NoteStatus.saving;
+  bool get canSave =>
+      hasUnsavedChanges &&
+      !(note.isEmpty && savedNote.isEmpty) &&
+      status != NoteStatus.saving;
 
   bool get isSaved => !hasUnsavedChanges && !savedNote.isEmpty;
 

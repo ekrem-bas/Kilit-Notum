@@ -72,6 +72,8 @@ class LockStyledNoteText extends StatelessWidget {
       }
 
       // Yuvarlak checkbox glifini metin boyutuna göre ölçeklenmiş ikon olarak çiz.
+      final lineFontSize =
+          line.isNotEmpty ? (line.first.style.fontSize ?? fontSize) : fontSize;
       spans.add(
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
@@ -79,7 +81,7 @@ class LockStyledNoteText extends StatelessWidget {
             isCheckedLine
                 ? Icons.check_circle_rounded
                 : Icons.radio_button_unchecked_rounded,
-            size: fontSize * RichNoteTextController.checkboxScaleFactor,
+            size: lineFontSize * RichNoteTextController.checkboxScaleFactor,
             color: isCheckedLine
                 ? (onGlass ? palette.inkForest : colorScheme.secondary)
                 : baseColor.withValues(alpha: 0.78),
@@ -177,6 +179,7 @@ class LockStyledNoteText extends StatelessWidget {
     };
 
     return baseStyle.copyWith(
+      fontSize: style.fontSize ?? baseStyle.fontSize,
       fontWeight: style.isBold ? FontWeight.w700 : baseStyle.fontWeight,
       fontStyle: style.isItalic ? FontStyle.italic : FontStyle.normal,
       decoration: decorations.isEmpty
