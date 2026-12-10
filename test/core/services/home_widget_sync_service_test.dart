@@ -1,0 +1,110 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kilit_not/core/services/home_widget_sync_service.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockHomeWidgetClient extends Mock implements HomeWidgetClient {}
+
+void main() {
+  late _MockHomeWidgetClient client;
+  late HomeWidgetSyncService service;
+
+  setUp(() {
+    client = _MockHomeWidgetClient();
+    service = HomeWidgetSyncService(client);
+
+    when(() => client.setAppGroupId(any())).thenAnswer((_) async {});
+    when(() => client.saveWidgetData<String>(any(), any()))
+        .thenAnswer((_) async {});
+    when(() => client.saveWidgetData<String?>(any(), any()))
+        .thenAnswer((_) async {});
+    when(
+      () => client.updateWidget(
+        androidName: any(named: 'androidName'),
+        iOSName: any(named: 'iOSName'),
+      ),
+    ).thenAnswer((_) async {});
+  });
+
+  test('syncNotePayload initializes AppGroup once, saves keys, and updates widget',
+      () async {
+    final payload = {
+      'title': 'Akşam Planı',
+      'plainBody': '☐ Ekmek al',
+      'displayTimeBadge': '19:30',
+    };
+
+    await service.syncNotePayload(payload);
+    await service.syncNotePayload(payload);
+
+    verify(() => client.setAppGroupId(HomeWidgetConfig.appGroupId)).called(1);
+    verify(
+      () => client.saveWidgetData<String>(
+        HomeWidgetConfig.notePayloadKey,
+        jsonEncode(payload),
+      ),
+    ).called(2);
+    verify(
+      () => client.saveWidgetData<String>(
+        HomeWidgetConfig.noteTitleKey,
+        'Akşam Planı',
+      ),
+    ).called(2);
+    verify(
+      () => client.saveWidgetData<String>(
+        HomeWidgetConfig.noteBodyKey,
+        '☐ Ekmek al',
+      ),
+    ).called(2);
+    verify(
+      () => client.saveWidgetData<String?>(
+        HomeWidgetConfig.noteTimeKey,
+        '19:30',
+      ),
+    ).called(2);
+    verify(
+      () => client.updateWidget(
+        androidName: HomeWidgetConfig.androidProviderName,
+        iOSName: HomeWidgetConfig.iOSWidgetName,
+      ),
+    ).called(2);
+  });
+
+  test('syncSettingsPayload saves settings json and updates widget', () async {
+    final payload = {
+      'isTransparentBackground': true,
+      'backgroundOpacity': 0.4,
+    };
+
+    await service.syncSettingsPayload(payload);
+
+    verify(
+      () => client.saveWidgetData<String>(
+        HomeWidgetConfig.settingsPayloadKey,
+        jsonEncode(payload),
+      ),
+    ).called(1);
+    verify(
+      () => client.updateWidget(
+        androidName: HomeWidgetConfig.androidProviderName,
+        iOSName: HomeWidgetConfig.iOSWidgetName,
+      ),
+    ).called(1);
+  });
+
+  test('catches MissingPluginException gracefully without throwing', () async {
+    when(() => client.setAppGroupId(any()))
+        .thenThrow(MissingPluginException('not registered'));
+
+    await expectLater(
+      service.syncNotePayload({'title': 'Test'}),
+      completes,
+    );
+    await expectLater(
+      service.syncSettingsPayload({'isTransparentBackground': true}),
+      completes,
+    );
+  });
+}
