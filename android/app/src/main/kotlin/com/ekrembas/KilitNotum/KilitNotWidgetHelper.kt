@@ -1,6 +1,7 @@
 package com.ekrembas.KilitNotum
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Color
@@ -16,6 +17,8 @@ import android.text.style.RelativeSizeSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
+import android.util.TypedValue
+import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.roundToInt
@@ -56,7 +59,51 @@ object KilitNotWidgetHelper {
         val fontSizeSp: Float,
         val inlineLineIndex: Int? = null,
         val todoId: String? = null,
+        val stableId: Long = 0L,
     )
+
+    fun isNoteEmpty(noteJson: JSONObject?): Boolean {
+        if (noteJson == null) return true
+        val rawTitle = noteJson.optString("title", "").trim()
+        val segments = noteJson.optJSONArray("segments")
+        val todos = noteJson.optJSONArray("todos")
+        val hasSegments = segments != null && segments.length() > 0
+        val hasTodos = todos != null && todos.length() > 0
+        return rawTitle.isEmpty() && !hasSegments && !hasTodos
+    }
+
+    fun buildRowRemoteViews(
+        context: Context,
+        row: WidgetRow,
+        foregroundColor: Int,
+    ): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.kilit_not_widget_item)
+        views.setTextViewText(R.id.widget_item_text, row.span)
+        views.setTextColor(R.id.widget_item_text, foregroundColor)
+        views.setTextViewTextSize(
+            R.id.widget_item_text,
+            TypedValue.COMPLEX_UNIT_SP,
+            row.fontSizeSp,
+        )
+
+        val fillInIntent = Intent().apply {
+            when {
+                row.inlineLineIndex != null -> {
+                    putExtra(EXTRA_ITEM_ACTION, ACTION_TOGGLE_INLINE_CHECKBOX)
+                    putExtra(EXTRA_LINE_INDEX, row.inlineLineIndex)
+                }
+                row.todoId != null -> {
+                    putExtra(EXTRA_ITEM_ACTION, ACTION_TOGGLE_TODO)
+                    putExtra(EXTRA_TODO_ID, row.todoId)
+                }
+                else -> {
+                    putExtra(EXTRA_ITEM_ACTION, ACTION_OPEN_APP)
+                }
+            }
+        }
+        views.setOnClickFillInIntent(R.id.widget_item_root, fillInIntent)
+        return views
+    }
 
     fun parseJsonObject(raw: String?): JSONObject? {
         if (raw.isNullOrBlank()) return null
@@ -226,11 +273,17 @@ object KilitNotWidgetHelper {
                     )
                 }
 
+                val stableTodoId = if (id.isNotEmpty()) {
+                    (1L shl 32) or (id.hashCode().toLong() and 0xFFFFFFFFL)
+                } else {
+                    (1L shl 33) + i.toLong()
+                }
                 rows.add(
                     WidgetRow(
                         span = builder,
                         fontSizeSp = fontSize,
                         todoId = id.ifEmpty { null },
+                        stableId = stableTodoId,
                     ),
                 )
             }
@@ -413,6 +466,7 @@ object KilitNotWidgetHelper {
                     span = builder,
                     fontSizeSp = fontSize,
                     inlineLineIndex = if (isChecked || isUnchecked) lineIndex else null,
+                    stableId = lineIndex.toLong(),
                 ),
             )
         }

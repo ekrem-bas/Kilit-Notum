@@ -12,8 +12,8 @@ abstract final class AppStrings {
   static const String save = 'Kaydet';
   static const String saved = 'Kaydedildi';
   static const String statusEmpty = 'Henüz not kaydedilmedi';
-  static const String statusLive = 'Not güncelleniyor...';
-  static const String statusJustUpdated = 'Az önce güncellendi';
+  static const String statusUpdating = 'Not güncelleniyor';
+  static const String statusSaved = 'Not kaydedildi';
   static const String saveToastMessage = "Kilit ekranı widget'ına kaydedildi";
   static const String titleHint = 'Başlık ekle...';
   static const String bodyHint =

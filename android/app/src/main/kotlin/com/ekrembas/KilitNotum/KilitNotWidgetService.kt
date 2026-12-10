@@ -2,7 +2,6 @@ package com.ekrembas.KilitNotum
 
 import android.content.Context
 import android.content.Intent
-import android.util.TypedValue
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -63,51 +62,23 @@ private class KilitNotWidgetFactory(
     override fun getCount(): Int = rows.size
 
     override fun getViewAt(position: Int): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.kilit_not_widget_item)
-        if (position !in rows.indices) return views
-
-        val row = rows[position]
-        views.setTextViewText(R.id.widget_item_text, row.span)
-        views.setTextColor(R.id.widget_item_text, foregroundColor)
-        views.setTextViewTextSize(
-            R.id.widget_item_text,
-            TypedValue.COMPLEX_UNIT_SP,
-            row.fontSizeSp,
-        )
-
-        val fillInIntent = Intent().apply {
-            when {
-                row.inlineLineIndex != null -> {
-                    putExtra(
-                        KilitNotWidgetHelper.EXTRA_ITEM_ACTION,
-                        KilitNotWidgetHelper.ACTION_TOGGLE_INLINE_CHECKBOX,
-                    )
-                    putExtra(KilitNotWidgetHelper.EXTRA_LINE_INDEX, row.inlineLineIndex)
-                }
-                row.todoId != null -> {
-                    putExtra(
-                        KilitNotWidgetHelper.EXTRA_ITEM_ACTION,
-                        KilitNotWidgetHelper.ACTION_TOGGLE_TODO,
-                    )
-                    putExtra(KilitNotWidgetHelper.EXTRA_TODO_ID, row.todoId)
-                }
-                else -> {
-                    putExtra(
-                        KilitNotWidgetHelper.EXTRA_ITEM_ACTION,
-                        KilitNotWidgetHelper.ACTION_OPEN_APP,
-                    )
-                }
-            }
+        if (position !in rows.indices) {
+            return RemoteViews(context.packageName, R.layout.kilit_not_widget_loading)
         }
-        views.setOnClickFillInIntent(R.id.widget_item_root, fillInIntent)
-        return views
+        return KilitNotWidgetHelper.buildRowRemoteViews(
+            context = context,
+            row = rows[position],
+            foregroundColor = foregroundColor,
+        )
     }
 
-    override fun getLoadingView(): RemoteViews? = null
+    override fun getLoadingView(): RemoteViews =
+        RemoteViews(context.packageName, R.layout.kilit_not_widget_loading)
 
     override fun getViewTypeCount(): Int = 1
 
-    override fun getItemId(position: Int): Long = position.toLong()
+    override fun getItemId(position: Int): Long =
+        if (position in rows.indices) rows[position].stableId else position.toLong()
 
-    override fun hasStableIds(): Boolean = false
+    override fun hasStableIds(): Boolean = true
 }

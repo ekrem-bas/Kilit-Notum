@@ -386,4 +386,38 @@ void main() {
     expect(find.text(AppStrings.appName), findsOneWidget);
     expect(find.text(AppStrings.emptyStateTitle), findsOneWidget);
   });
+
+  testWidgets(
+    'shows updating status while editing and keeps saved status after app resume',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.statusEmpty), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, AppStrings.titleHint),
+        'Yeni Not',
+      );
+      await tester.pump();
+      expect(find.text(AppStrings.statusUpdating), findsOneWidget);
+
+      await tester.pump(
+        EditorConstants.autoSaveDebounce + const Duration(milliseconds: 50),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.statusSaved), findsOneWidget);
+
+      // Simulate pulling down system brightness panel (inactive -> resumed)
+      when(() => getNoteUseCase()).thenAnswer(
+        (_) async => NoteEntity.empty.copyWith(title: 'Yeni Not'),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.statusSaved), findsOneWidget);
+      expect(find.text(AppStrings.statusUpdating), findsNothing);
+    },
+  );
 }

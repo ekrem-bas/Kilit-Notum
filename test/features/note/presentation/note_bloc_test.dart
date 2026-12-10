@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
 import 'package:kilit_notum/core/constants/editor_constants.dart';
 import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
 import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
@@ -144,7 +145,8 @@ void main() {
       verify: (bloc) {
         expect(bloc.state.hasUnsavedChanges, isFalse);
         expect(bloc.state.savedNote.title, 'Kayıtlı Not');
-        expect(bloc.state.isJustUpdated, isTrue);
+        expect(bloc.state.isSaved, isTrue);
+        expect(bloc.state.statusLabel, AppStrings.statusSaved);
         expect(bloc.state.showSaveFeedback, isFalse);
         verify(() => saveNoteUseCase(any())).called(1);
       },
@@ -163,7 +165,8 @@ void main() {
       verify: (bloc) {
         expect(bloc.state.hasUnsavedChanges, isFalse);
         expect(bloc.state.savedNote.title, 'İlk İki');
-        expect(bloc.state.isJustUpdated, isTrue);
+        expect(bloc.state.isSaved, isTrue);
+        expect(bloc.state.statusLabel, AppStrings.statusSaved);
         expect(bloc.state.showSaveFeedback, isFalse);
         verify(() => saveNoteUseCase(any())).called(1);
       },
@@ -200,11 +203,40 @@ void main() {
       wait: EditorConstants.autoSaveDebounce + const Duration(milliseconds: 50),
       verify: (bloc) {
         expect(bloc.state.canSave, isFalse);
+        expect(bloc.state.hasUnsavedChanges, isFalse);
+        expect(bloc.state.statusLabel, AppStrings.statusEmpty);
         expect(
           bloc.state.note.fontSize,
           EditorConstants.defaultFontSize + EditorConstants.fontSizeStep,
         );
+        expect(bloc.state.note.alignment, NoteTextAlignment.center);
         verifyNever(() => saveNoteUseCase(any()));
+      },
+    );
+
+    blocTest<NoteBloc, NoteState>(
+      'reports updating status while editing and saved status after reload',
+      build: () {
+        when(() => getNoteUseCase()).thenAnswer((_) async => sampleNote);
+        return buildBloc();
+      },
+      act: (bloc) async {
+        bloc.add(const NoteLoaded());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const NoteTitleChanged('Güncel Başlık'));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.statusLabel, AppStrings.statusUpdating);
+        bloc.add(const NoteSaved());
+        await Future<void>.delayed(Duration.zero);
+        // Simulate app resume reload with identical persisted note
+        when(
+          () => getNoteUseCase(),
+        ).thenAnswer((_) async => bloc.state.savedNote);
+        bloc.add(const NoteLoaded());
+      },
+      verify: (bloc) {
+        expect(bloc.state.isSaved, isTrue);
+        expect(bloc.state.statusLabel, AppStrings.statusSaved);
       },
     );
 

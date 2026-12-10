@@ -10,7 +10,6 @@ class NoteState extends Equatable {
     this.note = NoteEntity.empty,
     this.savedNote = NoteEntity.empty,
     this.showSaveFeedback = false,
-    this.isJustUpdated = false,
     this.errorMessage,
   });
 
@@ -18,24 +17,25 @@ class NoteState extends Equatable {
   final NoteEntity note;
   final NoteEntity savedNote;
   final bool showSaveFeedback;
-  final bool isJustUpdated;
   final String? errorMessage;
 
   bool get hasUnsavedChanges => note != savedNote;
 
-  bool get canSave =>
-      hasUnsavedChanges &&
-      !(note.isEmpty && savedNote.isEmpty) &&
-      status != NoteStatus.saving;
+  bool get hasSaveableChanges =>
+      hasUnsavedChanges && !(note.isEmpty && savedNote.isEmpty);
+
+  bool get canSave => hasSaveableChanges && status != NoteStatus.saving;
+
+  bool get isUpdating => status == NoteStatus.saving || hasSaveableChanges;
 
   bool get isSaved => !hasUnsavedChanges && !savedNote.isEmpty;
 
   bool get isEmptyNote => note.isEmpty;
 
   String get statusLabel {
-    if (isJustUpdated) return AppStrings.statusJustUpdated;
-    if (savedNote.isEmpty) return AppStrings.statusEmpty;
-    return AppStrings.statusLive;
+    if (isUpdating) return AppStrings.statusUpdating;
+    if (isSaved) return AppStrings.statusSaved;
+    return AppStrings.statusEmpty;
   }
 
   NoteState copyWith({
@@ -43,7 +43,6 @@ class NoteState extends Equatable {
     NoteEntity? note,
     NoteEntity? savedNote,
     bool? showSaveFeedback,
-    bool? isJustUpdated,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -52,7 +51,6 @@ class NoteState extends Equatable {
       note: note ?? this.note,
       savedNote: savedNote ?? this.savedNote,
       showSaveFeedback: showSaveFeedback ?? this.showSaveFeedback,
-      isJustUpdated: isJustUpdated ?? this.isJustUpdated,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -63,7 +61,6 @@ class NoteState extends Equatable {
     note,
     savedNote,
     showSaveFeedback,
-    isJustUpdated,
     errorMessage,
   ];
 }

@@ -92,13 +92,6 @@ class _NoteEditorPageState extends State<NoteEditorPage>
   }
 
   @override
-  void didChangeMetrics() {
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       final noteBloc = context.read<NoteBloc>();
@@ -140,6 +133,7 @@ class _NoteEditorPageState extends State<NoteEditorPage>
       builder: (context, state) {
         final noteBloc = context.read<NoteBloc>();
         final note = state.note;
+        final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
         return Scaffold(
           body: Column(
@@ -275,7 +269,7 @@ class _NoteEditorPageState extends State<NoteEditorPage>
                     onAlignmentChanged: (alignment) =>
                         noteBloc.add(NoteAlignmentChanged(alignment)),
                     onClearFormatting: _bodyController.clearFormatting,
-                    showKeyboardDismiss: View.of(context).viewInsets.bottom > 0,
+                    showKeyboardDismiss: isKeyboardOpen,
                     onDismissKeyboard: () =>
                         FocusManager.instance.primaryFocus?.unfocus(),
                   );

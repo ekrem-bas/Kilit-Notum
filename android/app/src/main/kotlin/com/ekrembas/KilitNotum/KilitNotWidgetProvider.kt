@@ -17,8 +17,14 @@ import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
+import java.util.concurrent.ConcurrentHashMap
 
 open class KilitNotWidgetProvider : HomeWidgetProvider() {
+
+    companion object {
+        private const val MAX_INLINE_COLLECTION_ROWS = 60
+        private val lastRenderedHiddenState = ConcurrentHashMap<Int, Boolean>()
+    }
 
     protected open val alwaysHideWhenEmpty: Boolean = false
 
@@ -60,12 +66,29 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
         newOptions: Bundle,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        val widgetData = HomeWidgetPlugin.getData(context)
+        val noteJson = KilitNotWidgetHelper.parseJsonObject(
+            widgetData.getString(KilitNotWidgetHelper.NOTE_JSON_KEY, null),
+        )
+        val isEmpty = KilitNotWidgetHelper.isNoteEmpty(noteJson)
+        val shouldHideEmpty = isEmpty && (alwaysHideWhenEmpty || isKeyguardHost(newOptions))
+        if (lastRenderedHiddenState[appWidgetId] == shouldHideEmpty) {
+            // Avoid re-binding ListView/RemoteViews during drag or resize when visibility is unchanged.
+            return
+        }
         onUpdate(
             context,
             appWidgetManager,
             intArrayOf(appWidgetId),
-            HomeWidgetPlugin.getData(context),
+            widgetData,
         )
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        for (widgetId in appWidgetIds) {
+            lastRenderedHiddenState.remove(widgetId)
+        }
     }
 
     override fun onRestored(
@@ -99,6 +122,7 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
         val backgroundOpacity = (settingsJson?.optDouble("backgroundOpacity", 0.40) ?: 0.40)
             .coerceIn(0.10, 0.90)
         val showTimeBadge = settingsJson?.optBoolean("showTimeBadge", true) ?: true
+        val showCompletedTodos = settingsJson?.optBoolean("showCompletedTodos", true) ?: true
         val isDark = KilitNotWidgetHelper.isDarkTheme(context, settingsJson)
 
         val palette = KilitNotWidgetHelper.resolvePalette(
@@ -108,19 +132,24 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
         )
 
         val rawTitle = noteJson?.optString("title", "")?.trim().orEmpty()
-        val segments = noteJson?.optJSONArray("segments")
-        val todos = noteJson?.optJSONArray("todos")
         val timeBadge = noteJson?.optString("displayTimeBadge", "")?.trim().orEmpty()
-
-        val hasSegments = segments != null && segments.length() > 0
-        val hasTodos = todos != null && todos.length() > 0
-        val isEmpty = rawTitle.isEmpty() && !hasSegments && !hasTodos
+        val isEmpty = KilitNotWidgetHelper.isNoteEmpty(noteJson)
+        val rows = if (isEmpty) {
+            emptyList()
+        } else {
+            KilitNotWidgetHelper.buildWidgetRows(
+                noteJson = noteJson,
+                showCompletedTodos = showCompletedTodos,
+                palette = palette,
+            )
+        }
 
         for (widgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.kilit_not_widget)
             val options = appWidgetManager.getAppWidgetOptions(widgetId)
             val shouldHideEmpty =
                 isEmpty && (alwaysHideWhenEmpty || isKeyguardHost(options))
+            lastRenderedHiddenState[widgetId] = shouldHideEmpty
 
             if (shouldHideEmpty) {
                 views.setViewVisibility(android.R.id.background, View.GONE)
@@ -150,6 +179,8 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
             views.setTextColor(R.id.widget_title, palette.foregroundColor)
             views.setTextColor(R.id.widget_time, palette.mutedColor)
 
+            var needsRemoteAdapterNotify = false
+
             if (isEmpty) {
                 views.setTextViewText(R.id.widget_title, "Kilit Notum")
                 views.setViewVisibility(R.id.widget_time, View.GONE)
@@ -176,11 +207,34 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
                 views.setViewVisibility(R.id.widget_empty_body, View.GONE)
                 views.setViewVisibility(R.id.widget_list, View.VISIBLE)
 
-                val serviceIntent = Intent(context, KilitNotWidgetService::class.java).apply {
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                    data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    rows.size <= MAX_INLINE_COLLECTION_ROWS
+                ) {
+                    // Bundle rows synchronously inside RemoteViews on API 31+ to avoid
+                    // RemoteViewsService IPC round-trips and "Loading..." flashes.
+                    val collectionBuilder = RemoteViews.RemoteCollectionItems.Builder()
+                        .setHasStableIds(true)
+                        .setViewTypeCount(1)
+                    for (row in rows) {
+                        collectionBuilder.addItem(
+                            row.stableId,
+                            KilitNotWidgetHelper.buildRowRemoteViews(
+                                context = context,
+                                row = row,
+                                foregroundColor = palette.foregroundColor,
+                            ),
+                        )
+                    }
+                    views.setRemoteAdapter(R.id.widget_list, collectionBuilder.build())
+                } else {
+                    val serviceIntent = Intent(context, KilitNotWidgetService::class.java).apply {
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                        data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+                    }
+                    @Suppress("DEPRECATION")
+                    views.setRemoteAdapter(R.id.widget_list, serviceIntent)
+                    needsRemoteAdapterNotify = true
                 }
-                views.setRemoteAdapter(R.id.widget_list, serviceIntent)
 
                 val clickIntent = Intent(context, this::class.java).apply {
                     action = KilitNotWidgetHelper.ACTION_WIDGET_ITEM_CLICK
@@ -201,7 +255,8 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
             }
 
             appWidgetManager.updateAppWidget(widgetId, views)
-            if (!isEmpty) {
+            if (needsRemoteAdapterNotify) {
+                @Suppress("DEPRECATION")
                 appWidgetManager.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_list)
             }
         }

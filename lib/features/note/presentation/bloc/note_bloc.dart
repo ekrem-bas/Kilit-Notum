@@ -49,16 +49,25 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     Emitter<NoteState> emit,
   ) async {
     _autoSaveTimer?.cancel();
-    emit(state.copyWith(status: NoteStatus.loading, clearError: true));
+    final showLoading =
+        state.status == NoteStatus.initial || state.status == NoteStatus.failure;
+    if (showLoading) {
+      emit(state.copyWith(status: NoteStatus.loading, clearError: true));
+    }
     try {
       final loaded = await _getNoteUseCase();
+      if (!showLoading &&
+          (loaded == state.savedNote ||
+              (loaded.isEmpty && state.note.isEmpty))) {
+        return;
+      }
       emit(
         state.copyWith(
           status: NoteStatus.loaded,
           note: loaded,
           savedNote: loaded,
-          isJustUpdated: false,
           showSaveFeedback: false,
+          clearError: true,
         ),
       );
     } catch (e) {
@@ -102,27 +111,29 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
   }
 
   void _updateFontSize(double nextSize, Emitter<NoteState> emit) {
-    if (state.note.isEmpty && state.savedNote.isEmpty) {
-      final updatedEmpty = state.note.copyWith(fontSize: nextSize);
-      emit(
-        state.copyWith(
-          status: NoteStatus.loaded,
-          note: updatedEmpty,
-          savedNote: updatedEmpty,
-          isJustUpdated: false,
-          clearError: true,
-        ),
-      );
-      return;
-    }
-    _emitEditedNote(state.note.copyWith(fontSize: nextSize), emit);
+    _emitFormattingChange(state.note.copyWith(fontSize: nextSize), emit);
   }
 
   void _onAlignmentChanged(
     NoteAlignmentChanged event,
     Emitter<NoteState> emit,
   ) {
-    _emitEditedNote(state.note.copyWith(alignment: event.alignment), emit);
+    _emitFormattingChange(state.note.copyWith(alignment: event.alignment), emit);
+  }
+
+  void _emitFormattingChange(NoteEntity updatedNote, Emitter<NoteState> emit) {
+    if (state.note.isEmpty && state.savedNote.isEmpty) {
+      emit(
+        state.copyWith(
+          status: NoteStatus.loaded,
+          note: updatedNote,
+          savedNote: updatedNote,
+          clearError: true,
+        ),
+      );
+      return;
+    }
+    _emitEditedNote(updatedNote, emit);
   }
 
   void _onReminderTimeChanged(
@@ -207,56 +218,46 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
   Future<void> _onSaved(
     NoteSaved event,
     Emitter<NoteState> emit,
-  ) async {
-    if (!state.canSave) return;
-    _autoSaveTimer?.cancel();
-    emit(state.copyWith(status: NoteStatus.saving, clearError: true));
-    final noteToSave = state.note.copyWith(updatedAt: DateTime.now());
-    try {
-      await _saveNoteUseCase(noteToSave);
-      _feedbackTimer?.cancel();
-      _feedbackTimer = Timer(
-        EditorConstants.saveFeedbackDuration,
-        () {
-          if (!isClosed) {
-            add(const NoteSaveFeedbackDismissed());
-          }
-        },
-      );
-      emit(
-        state.copyWith(
-          status: NoteStatus.loaded,
-          note: noteToSave,
-          savedNote: noteToSave,
-          showSaveFeedback: true,
-          isJustUpdated: true,
-        ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: NoteStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+  ) {
+    return _persistNote(emit, showFeedback: true);
   }
 
   Future<void> _onAutoSaved(
     NoteAutoSaved event,
     Emitter<NoteState> emit,
-  ) async {
+  ) {
+    return _persistNote(emit, showFeedback: false);
+  }
+
+  Future<void> _persistNote(
+    Emitter<NoteState> emit, {
+    required bool showFeedback,
+  }) async {
     if (!state.canSave) return;
-    final noteToSave = state.note.copyWith(updatedAt: DateTime.now());
+    _autoSaveTimer?.cancel();
+    final draftNote = state.note;
+    emit(state.copyWith(status: NoteStatus.saving, clearError: true));
+    final noteToSave = draftNote.copyWith(updatedAt: DateTime.now());
     try {
       await _saveNoteUseCase(noteToSave);
+      if (showFeedback) {
+        _feedbackTimer?.cancel();
+        _feedbackTimer = Timer(
+          EditorConstants.saveFeedbackDuration,
+          () {
+            if (!isClosed) {
+              add(const NoteSaveFeedbackDismissed());
+            }
+          },
+        );
+      }
+      final noteChangedDuringSave = state.note != draftNote;
       emit(
         state.copyWith(
           status: NoteStatus.loaded,
-          note: noteToSave,
+          note: noteChangedDuringSave ? state.note : noteToSave,
           savedNote: noteToSave,
-          showSaveFeedback: false,
-          isJustUpdated: true,
+          showSaveFeedback: showFeedback,
         ),
       );
     } catch (e) {
@@ -293,7 +294,6 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
           note: preserved,
           savedNote: preserved,
           showSaveFeedback: false,
-          isJustUpdated: false,
         ),
       );
     } catch (e) {
@@ -311,7 +311,6 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
       state.copyWith(
         status: NoteStatus.loaded,
         note: updatedNote,
-        isJustUpdated: false,
         clearError: true,
       ),
     );
