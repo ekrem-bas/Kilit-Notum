@@ -34,12 +34,14 @@ class KilitNotApp extends StatelessWidget {
           BlocProvider<SettingsBloc>.value(value: settingsBloc!)
         else
           BlocProvider<SettingsBloc>(
+            lazy: false,
             create: (_) => getIt<SettingsBloc>()..add(const SettingsLoaded()),
           ),
         if (noteBloc != null)
           BlocProvider<NoteBloc>.value(value: noteBloc!)
         else
           BlocProvider<NoteBloc>(
+            lazy: false,
             create: (_) => getIt<NoteBloc>()..add(const NoteLoaded()),
           ),
       ],

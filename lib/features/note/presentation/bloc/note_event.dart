@@ -123,5 +123,10 @@ final class NoteSaveFeedbackDismissed extends NoteEvent {
 }
 
 final class NoteCleared extends NoteEvent {
-  const NoteCleared();
+  const NoteCleared({this.preservedFontSize});
+
+  final double? preservedFontSize;
+
+  @override
+  List<Object?> get props => [preservedFontSize];
 }

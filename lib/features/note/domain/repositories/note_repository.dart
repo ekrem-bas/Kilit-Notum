@@ -4,5 +4,5 @@ import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
 abstract interface class NoteRepository {
   Future<NoteEntity> getNote();
   Future<void> saveNote(NoteEntity note);
-  Future<void> clearNote();
+  Future<void> clearNote({double? preservedFontSize});
 }

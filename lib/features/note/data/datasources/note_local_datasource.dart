@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 abstract interface class NoteLocalDataSource {
   Future<NoteModel> getNote();
   Future<void> saveNote(NoteModel model);
-  Future<void> clearNote();
+  Future<void> clearNote({double? preservedFontSize});
 }
 
 @LazySingleton(as: NoteLocalDataSource)
@@ -63,7 +63,15 @@ class NoteLocalDataSourceImpl implements NoteLocalDataSource {
   }
 
   @override
-  Future<void> clearNote() async {
+  Future<void> clearNote({double? preservedFontSize}) async {
+    if (preservedFontSize != null) {
+      await _preferences.setDouble(
+        StorageKeys.preferredFontSize,
+        preservedFontSize
+            .clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
+            .toDouble(),
+      );
+    }
     await _preferences.remove(StorageKeys.noteData);
   }
 }

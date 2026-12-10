@@ -52,7 +52,8 @@ void main() {
 
     when(() => saveSettingsUseCase(any())).thenAnswer((_) async {});
     when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
-    when(() => clearNoteUseCase()).thenAnswer((_) async {});
+    when(() => clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')))
+        .thenAnswer((_) async {});
     when(() => getNoteUseCase()).thenAnswer(
       (_) async => const NoteEntity(
         title: 'Akşam Planı',

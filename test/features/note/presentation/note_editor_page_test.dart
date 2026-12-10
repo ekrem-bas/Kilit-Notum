@@ -37,7 +37,8 @@ void main() {
 
     when(() => getNoteUseCase()).thenAnswer((_) async => NoteEntity.empty);
     when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
-    when(() => clearNoteUseCase()).thenAnswer((_) async {});
+    when(() => clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')))
+        .thenAnswer((_) async {});
   });
 
   Widget buildTestablePage({ThemeData? theme}) {
@@ -121,7 +122,11 @@ void main() {
       await tester.tap(find.byTooltip(AppStrings.clearNote));
       await tester.pumpAndSettle();
 
-      verify(() => clearNoteUseCase()).called(1);
+      verify(
+        () => clearNoteUseCase(
+          preservedFontSize: any(named: 'preservedFontSize'),
+        ),
+      ).called(1);
       expect(find.text(AppStrings.emptyStateTitle), findsOneWidget);
       expect(find.text('Silinecek Başlık'), findsNothing);
       expect(find.text('Silinecek Gövde'), findsNothing);
@@ -340,6 +345,30 @@ void main() {
         EditorConstants.autoSaveDebounce + const Duration(milliseconds: 100),
       );
       verifyNever(() => saveNoteUseCase(any()));
+    },
+  );
+
+  testWidgets(
+    'preserves font size badge after tapping clear note button',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip(AppStrings.increaseFont));
+      await tester.pump();
+      expect(find.text('18px'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, AppStrings.bodyHint),
+        'Silinecek metin',
+      );
+      await tester.pump();
+
+      await tester.tap(find.byTooltip(AppStrings.clearNote));
+      await tester.pumpAndSettle();
+
+      expect(find.text('18px'), findsOneWidget);
+      expect(find.text('16px'), findsNothing);
     },
   );
 

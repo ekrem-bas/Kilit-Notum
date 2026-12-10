@@ -187,8 +187,13 @@ class _NoteEditorPageState extends State<NoteEditorPage>
                                   onClearReminderTime: () => noteBloc.add(
                                     const NoteReminderTimeChanged(null),
                                   ),
-                                  onClearNote: () =>
-                                      noteBloc.add(const NoteCleared()),
+                                  onClearNote: () => noteBloc.add(
+                                    NoteCleared(
+                                      preservedFontSize:
+                                          _bodyController.activeStyle.fontSize ??
+                                          note.fontSize,
+                                    ),
+                                  ),
                                 );
                               },
                             ),
@@ -200,7 +205,10 @@ class _NoteEditorPageState extends State<NoteEditorPage>
                               fontSize: note.fontSize,
                               alignment: note.alignment,
                               todos: note.todos,
-                              isEmptyNote: state.isEmptyNote,
+                              isEmptyNote:
+                                  state.isEmptyNote &&
+                                  state.status != NoteStatus.initial &&
+                                  state.status != NoteStatus.loading,
                               onTitleChanged: (value) =>
                                   noteBloc.add(NoteTitleChanged(value)),
                               onBodyTap: _bodyController

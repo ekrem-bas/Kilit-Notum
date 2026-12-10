@@ -283,8 +283,9 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     _feedbackTimer?.cancel();
     emit(state.copyWith(status: NoteStatus.saving, clearError: true));
     try {
-      await _clearNoteUseCase();
-      final preserved = NoteEntity(fontSize: state.note.fontSize);
+      final nextFontSize = event.preservedFontSize ?? state.note.fontSize;
+      await _clearNoteUseCase(preservedFontSize: nextFontSize);
+      final preserved = NoteEntity(fontSize: nextFontSize);
       emit(
         state.copyWith(
           status: NoteStatus.loaded,

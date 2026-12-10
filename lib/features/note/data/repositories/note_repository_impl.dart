@@ -19,5 +19,6 @@ class NoteRepositoryImpl implements NoteRepository {
   }
 
   @override
-  Future<void> clearNote() => _localDataSource.clearNote();
+  Future<void> clearNote({double? preservedFontSize}) =>
+      _localDataSource.clearNote(preservedFontSize: preservedFontSize);
 }

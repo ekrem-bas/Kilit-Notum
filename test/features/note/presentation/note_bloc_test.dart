@@ -32,7 +32,8 @@ void main() {
     saveNoteUseCase = _MockSaveNoteUseCase();
     clearNoteUseCase = _MockClearNoteUseCase();
     when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
-    when(() => clearNoteUseCase()).thenAnswer((_) async {});
+    when(() => clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')))
+        .thenAnswer((_) async {});
   });
 
   NoteBloc buildBloc() => NoteBloc(
@@ -177,7 +178,11 @@ void main() {
         expect(bloc.state.note, NoteEntity.empty);
         expect(bloc.state.savedNote, NoteEntity.empty);
         expect(bloc.state.hasUnsavedChanges, isFalse);
-        verify(() => clearNoteUseCase()).called(1);
+        verify(
+          () => clearNoteUseCase(
+            preservedFontSize: any(named: 'preservedFontSize'),
+          ),
+        ).called(1);
       },
     );
 

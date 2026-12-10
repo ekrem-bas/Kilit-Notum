@@ -14,8 +14,8 @@ class ClearNoteUseCase {
   final NoteRepository _repository;
   final LockWidgetSyncService _lockWidgetSyncService;
 
-  Future<void> call() async {
-    await _repository.clearNote();
+  Future<void> call({double? preservedFontSize}) async {
+    await _repository.clearNote(preservedFontSize: preservedFontSize);
     await _lockWidgetSyncService.syncNotePayload(
       NoteEntity.empty.toSyncPayload(),
     );

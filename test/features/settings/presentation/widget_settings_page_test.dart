@@ -60,7 +60,8 @@ void main() {
       ),
     );
     when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
-    when(() => clearNoteUseCase()).thenAnswer((_) async {});
+    when(() => clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')))
+        .thenAnswer((_) async {});
   });
 
   Widget buildTestablePage({ThemeData? theme}) {
