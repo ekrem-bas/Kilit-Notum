@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kilit_not/core/services/home_widget_sync_service.dart';
+import 'package:kilit_notum/core/services/home_widget_sync_service.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockHomeWidgetClient extends Mock implements HomeWidgetClient {}
@@ -38,54 +38,56 @@ void main() {
     ).thenAnswer((_) async {});
   });
 
-  test('syncNotePayload initializes AppGroup once, saves keys, and updates widget',
-      () async {
-    final payload = {
-      'title': 'Akşam Planı',
-      'plainBody': '☐ Ekmek al',
-      'displayTimeBadge': '19:30',
-    };
+  test(
+    'syncNotePayload initializes AppGroup once, saves keys, and updates widget',
+    () async {
+      final payload = {
+        'title': 'Akşam Planı',
+        'plainBody': '☐ Ekmek al',
+        'displayTimeBadge': '19:30',
+      };
 
-    await service.syncNotePayload(payload);
-    await service.syncNotePayload(payload);
+      await service.syncNotePayload(payload);
+      await service.syncNotePayload(payload);
 
-    verify(() => client.setAppGroupId(HomeWidgetConfig.appGroupId)).called(1);
-    verify(
-      () => client.saveWidgetData<String>(
-        HomeWidgetConfig.notePayloadKey,
-        jsonEncode(payload),
-      ),
-    ).called(2);
-    verify(
-      () => client.saveWidgetData<String>(
-        HomeWidgetConfig.noteTitleKey,
-        'Akşam Planı',
-      ),
-    ).called(2);
-    verify(
-      () => client.saveWidgetData<String>(
-        HomeWidgetConfig.noteBodyKey,
-        '☐ Ekmek al',
-      ),
-    ).called(2);
-    verify(
-      () => client.saveWidgetData<String?>(
-        HomeWidgetConfig.noteTimeKey,
-        '19:30',
-      ),
-    ).called(2);
-    verify(
-      () => client.updateWidget(
-        androidName: HomeWidgetConfig.androidProviderName,
-        iOSName: HomeWidgetConfig.iOSWidgetName,
-      ),
-    ).called(2);
-    verify(
-      () => client.updateWidget(
-        androidName: HomeWidgetConfig.androidLockProviderName,
-      ),
-    ).called(2);
-  });
+      verify(() => client.setAppGroupId(HomeWidgetConfig.appGroupId)).called(1);
+      verify(
+        () => client.saveWidgetData<String>(
+          HomeWidgetConfig.notePayloadKey,
+          jsonEncode(payload),
+        ),
+      ).called(2);
+      verify(
+        () => client.saveWidgetData<String>(
+          HomeWidgetConfig.noteTitleKey,
+          'Akşam Planı',
+        ),
+      ).called(2);
+      verify(
+        () => client.saveWidgetData<String>(
+          HomeWidgetConfig.noteBodyKey,
+          '☐ Ekmek al',
+        ),
+      ).called(2);
+      verify(
+        () => client.saveWidgetData<String?>(
+          HomeWidgetConfig.noteTimeKey,
+          '19:30',
+        ),
+      ).called(2);
+      verify(
+        () => client.updateWidget(
+          androidName: HomeWidgetConfig.androidProviderName,
+          iOSName: HomeWidgetConfig.iOSWidgetName,
+        ),
+      ).called(2);
+      verify(
+        () => client.updateWidget(
+          androidName: HomeWidgetConfig.androidLockProviderName,
+        ),
+      ).called(2);
+    },
+  );
 
   test('syncSettingsPayload saves settings json and updates widget', () async {
     final payload = {
@@ -128,8 +130,7 @@ void main() {
     );
   });
 
-  test('consumePendingWidgetNoteUpdate returns decoded payload and resets dirty flag',
-      () async {
+  test('consumePendingWidgetNoteUpdate returns decoded payload and resets dirty flag', () async {
     final payload = {
       'title': 'Akşam Planı',
       'segments': [

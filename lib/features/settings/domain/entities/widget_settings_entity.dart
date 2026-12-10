@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/features/settings/domain/entities/app_theme_preference.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/features/settings/domain/entities/app_theme_preference.dart';
 
 /// Widget görünüm, şeffaflık, içerik ve tema tercihlerini tutan domain varlığı.
 class WidgetSettingsEntity extends Equatable {
@@ -28,7 +28,10 @@ class WidgetSettingsEntity extends Equatable {
     AppThemePreference? themePreference,
   }) {
     final nextOpacity = (backgroundOpacity ?? this.backgroundOpacity)
-        .clamp(EditorConstants.minWidgetOpacity, EditorConstants.maxWidgetOpacity)
+        .clamp(
+          EditorConstants.minWidgetOpacity,
+          EditorConstants.maxWidgetOpacity,
+        )
         .toDouble();
 
     return WidgetSettingsEntity(
@@ -43,19 +46,19 @@ class WidgetSettingsEntity extends Equatable {
 
   /// Native widget senkronizasyon servisine aktarılacak yalın veri haritası.
   Map<String, dynamic> toSyncPayload() => {
-        'isTransparentBackground': isTransparentBackground,
-        'backgroundOpacity': backgroundOpacity,
-        'showCompletedTodos': showCompletedTodos,
-        'showTimeBadge': showTimeBadge,
-        'themePreference': themePreference.storageKey,
-      };
+    'isTransparentBackground': isTransparentBackground,
+    'backgroundOpacity': backgroundOpacity,
+    'showCompletedTodos': showCompletedTodos,
+    'showTimeBadge': showTimeBadge,
+    'themePreference': themePreference.storageKey,
+  };
 
   @override
   List<Object?> get props => [
-        isTransparentBackground,
-        backgroundOpacity,
-        showCompletedTodos,
-        showTimeBadge,
-        themePreference,
-      ];
+    isTransparentBackground,
+    backgroundOpacity,
+    showCompletedTodos,
+    showTimeBadge,
+    themePreference,
+  ];
 }

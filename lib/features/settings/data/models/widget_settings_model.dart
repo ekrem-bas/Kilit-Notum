@@ -1,6 +1,6 @@
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/features/settings/domain/entities/app_theme_preference.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/features/settings/domain/entities/app_theme_preference.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
 
 /// `WidgetSettingsEntity` için JSON serileştirme modeli.
 class WidgetSettingsModel extends WidgetSettingsEntity {
@@ -27,12 +27,12 @@ class WidgetSettingsModel extends WidgetSettingsEntity {
     final rawOpacity = json['backgroundOpacity'];
     final parsedOpacity = rawOpacity is num
         ? rawOpacity
-            .toDouble()
-            .clamp(
-              EditorConstants.minWidgetOpacity,
-              EditorConstants.maxWidgetOpacity,
-            )
-            .toDouble()
+              .toDouble()
+              .clamp(
+                EditorConstants.minWidgetOpacity,
+                EditorConstants.maxWidgetOpacity,
+              )
+              .toDouble()
         : defaults.backgroundOpacity;
 
     return WidgetSettingsModel(
@@ -53,10 +53,10 @@ class WidgetSettingsModel extends WidgetSettingsEntity {
   }
 
   Map<String, dynamic> toJson() => {
-        'isTransparentBackground': isTransparentBackground,
-        'backgroundOpacity': backgroundOpacity,
-        'showCompletedTodos': showCompletedTodos,
-        'showTimeBadge': showTimeBadge,
-        'themePreference': themePreference.storageKey,
-      };
+    'isTransparentBackground': isTransparentBackground,
+    'backgroundOpacity': backgroundOpacity,
+    'showCompletedTodos': showCompletedTodos,
+    'showTimeBadge': showTimeBadge,
+    'themePreference': themePreference.storageKey,
+  };
 }

@@ -1,5 +1,5 @@
-import 'package:kilit_not/app.dart';
-import 'package:kilit_not/core/di/injection.dart';
+import 'package:kilit_notum/app.dart';
+import 'package:kilit_notum/core/di/injection.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {

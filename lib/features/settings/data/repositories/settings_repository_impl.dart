@@ -1,8 +1,8 @@
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/features/settings/data/datasources/settings_local_datasource.dart';
-import 'package:kilit_not/features/settings/data/models/widget_settings_model.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
-import 'package:kilit_not/features/settings/domain/repositories/settings_repository.dart';
+import 'package:kilit_notum/features/settings/data/datasources/settings_local_datasource.dart';
+import 'package:kilit_notum/features/settings/data/models/widget_settings_model.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/features/settings/domain/repositories/settings_repository.dart';
 
 @LazySingleton(as: SettingsRepository)
 class SettingsRepositoryImpl implements SettingsRepository {

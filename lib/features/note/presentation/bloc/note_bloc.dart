@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/note/domain/entities/todo_item_entity.dart';
-import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart';
-import 'package:kilit_not/features/note/domain/usecases/get_note_usecase.dart';
-import 'package:kilit_not/features/note/domain/usecases/save_note_usecase.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_state.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/todo_item_entity.dart';
+import 'package:kilit_notum/features/note/domain/usecases/clear_note_usecase.dart';
+import 'package:kilit_notum/features/note/domain/usecases/get_note_usecase.dart';
+import 'package:kilit_notum/features/note/domain/usecases/save_note_usecase.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_event.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_state.dart';
 
 @injectable
 class NoteBloc extends Bloc<NoteEvent, NoteState> {
@@ -129,7 +129,8 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     NoteReminderTimeChanged event,
     Emitter<NoteState> emit,
   ) {
-    final clear = event.reminderTime == null || event.reminderTime!.trim().isEmpty;
+    final clear =
+        event.reminderTime == null || event.reminderTime!.trim().isEmpty;
     _emitEditedNote(
       state.note.copyWith(
         reminderTime: event.reminderTime,
@@ -143,7 +144,8 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     NoteTodoAdded event,
     Emitter<NoteState> emit,
   ) {
-    final id = 'todo_${DateTime.now().microsecondsSinceEpoch}_${++_todoCounter}';
+    final id =
+        'todo_${DateTime.now().microsecondsSinceEpoch}_${++_todoCounter}';
     final updatedTodos = [
       ...state.note.todos,
       TodoItemEntity(id: id, text: event.text),
@@ -171,9 +173,8 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
   ) {
     final updatedTodos = state.note.todos
         .map(
-          (todo) => todo.id == event.todoId
-              ? todo.copyWith(text: event.text)
-              : todo,
+          (todo) =>
+              todo.id == event.todoId ? todo.copyWith(text: event.text) : todo,
         )
         .toList(growable: false);
     _emitEditedNote(state.note.copyWith(todos: updatedTodos), emit);

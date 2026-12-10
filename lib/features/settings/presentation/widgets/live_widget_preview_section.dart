@@ -1,11 +1,11 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/features/lock_preview/presentation/widgets/lock_note_widget_card.dart';
-import 'package:kilit_not/features/lock_preview/presentation/widgets/lock_wallpaper_backdrop.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/features/lock_preview/presentation/widgets/lock_note_widget_card.dart';
+import 'package:kilit_notum/features/lock_preview/presentation/widgets/lock_wallpaper_backdrop.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ayarlar sayfasının üstündeki canlı kilit ekranı widget önizleme kartı.

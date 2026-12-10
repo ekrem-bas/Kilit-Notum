@@ -1,9 +1,9 @@
-import 'package:kilit_not/core/theme/app_motion.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/widgets/app_surface_card.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/core/theme/app_motion.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/widgets/app_surface_card.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 4 mürekkep rengi ve 3 vurgu rengi seçicisi grubu.
@@ -59,7 +59,9 @@ class ToolbarColorGroup extends StatelessWidget {
             ),
           ],
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutterSm),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.gutterSm,
+            ),
             child: SizedBox(
               width: AppSpacing.borderWidth,
               height: 20,
@@ -115,7 +117,9 @@ class _ColorSwatchButton extends StatelessWidget {
             color: color,
             borderRadius: borderRadius,
             border: Border.all(
-              color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+              color: isSelected
+                  ? colorScheme.primary
+                  : colorScheme.outlineVariant,
               width: isSelected ? 2 : AppSpacing.borderWidth,
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Kilit ekranı önizlemelerinde kullanılan çevrimdışı, tema duyarlı duvar kağıdı arka planı.
@@ -48,7 +48,9 @@ class LockWallpaperBackdrop extends StatelessWidget {
             height: 240,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: colorScheme.primary.withValues(alpha: isDark ? 0.16 : 0.24),
+              color: colorScheme.primary.withValues(
+                alpha: isDark ? 0.16 : 0.24,
+              ),
             ),
           ),
         ),
@@ -60,8 +62,9 @@ class LockWallpaperBackdrop extends StatelessWidget {
             height: 220,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color:
-                  colorScheme.secondary.withValues(alpha: isDark ? 0.14 : 0.22),
+              color: colorScheme.secondary.withValues(
+                alpha: isDark ? 0.14 : 0.22,
+              ),
             ),
           ),
         ),

@@ -1,6 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/core/di/injection.config.dart';
+import 'package:kilit_notum/core/di/injection.config.dart';
 
 final GetIt getIt = GetIt.instance;
 

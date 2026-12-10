@@ -1,12 +1,12 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_motion.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/utils/turkish_date_formatter.dart';
-import 'package:kilit_not/features/lock_preview/presentation/widgets/lock_styled_note_text.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_motion.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/utils/turkish_date_formatter.dart';
+import 'package:kilit_notum/features/lock_preview/presentation/widgets/lock_styled_note_text.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ayarlar ve Tam Ekran Kilit Önizlemesinde paylaşılan canlı widget kartı.
@@ -62,12 +62,15 @@ class LockNoteWidgetCard extends StatelessWidget {
       badgeIconColor = colorScheme.primary;
     }
 
-    final displayTitle =
-        note.title.trim().isNotEmpty ? note.title : AppStrings.appName;
-    final timeLabel = note.displayTimeBadge ??
+    final displayTitle = note.title.trim().isNotEmpty
+        ? note.title
+        : AppStrings.appName;
+    final timeLabel =
+        note.displayTimeBadge ??
         TurkishDateFormatter.formatTime(previewTime ?? DateTime.now());
-    final bodyFontSize =
-        compact ? 15.0 : note.fontSize.clamp(14.0, 18.0).toDouble();
+    final bodyFontSize = compact
+        ? 15.0
+        : note.fontSize.clamp(14.0, 18.0).toDouble();
 
     final visibleTodos = settings.showCompletedTodos
         ? note.todos
@@ -137,8 +140,7 @@ class LockNoteWidgetCard extends StatelessWidget {
                 color: mutedColor,
               ),
               maxLines: compact ? 2 : null,
-              overflow:
-                  compact ? TextOverflow.ellipsis : TextOverflow.visible,
+              overflow: compact ? TextOverflow.ellipsis : TextOverflow.visible,
             ),
           if (!compact && visibleTodos.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.gutterMd),
@@ -160,8 +162,8 @@ class LockNoteWidgetCard extends StatelessWidget {
                     size: bodyFontSize * 1.25,
                     color: visibleTodos[i].isCompleted
                         ? (isTransparent
-                            ? foregroundColor.withValues(alpha: 0.72)
-                            : colorScheme.secondary)
+                              ? foregroundColor.withValues(alpha: 0.72)
+                              : colorScheme.secondary)
                         : foregroundColor.withValues(alpha: 0.9),
                   ),
                   const SizedBox(width: AppSpacing.gutterSm),

@@ -1,9 +1,9 @@
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/core/services/lock_widget_sync_service.dart';
-import 'package:kilit_not/features/note/data/models/styled_segment_model.dart';
-import 'package:kilit_not/features/note/data/models/todo_item_model.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/note/domain/repositories/note_repository.dart';
+import 'package:kilit_notum/core/services/lock_widget_sync_service.dart';
+import 'package:kilit_notum/features/note/data/models/styled_segment_model.dart';
+import 'package:kilit_notum/features/note/data/models/todo_item_model.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/domain/repositories/note_repository.dart';
 
 /// Kayıtlı notu yerel depolamadan getirir ve varsa widget üzerindeki
 /// doğrudan checkbox değişikliklerini ana nota uygular.
@@ -19,8 +19,8 @@ class GetNoteUseCase {
 
   Future<NoteEntity> call() async {
     final stored = await _repository.getNote();
-    final pending =
-        await _lockWidgetSyncService.consumePendingWidgetNoteUpdate();
+    final pending = await _lockWidgetSyncService
+        .consumePendingWidgetNoteUpdate();
     if (pending == null) return stored;
 
     final rawSegments = pending['segments'];

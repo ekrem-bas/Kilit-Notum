@@ -1,9 +1,9 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/widgets/app_checkbox_tile.dart';
-import 'package:kilit_not/core/widgets/app_surface_card.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/widgets/app_checkbox_tile.dart';
+import 'package:kilit_notum/core/widgets/app_surface_card.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// İçerik Tercihleri ayarları kartı: tamamlanan maddeler ve saat/hatırlatma etiketi.

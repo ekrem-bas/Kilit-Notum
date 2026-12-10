@@ -1,7 +1,7 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/features/note/domain/entities/todo_item_entity.dart';
-import 'package:kilit_not/features/note/presentation/widgets/todo_item_row.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/features/note/domain/entities/todo_item_entity.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/todo_item_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Editör gövdesinin altındaki ayrılmış yapılacaklar listesi bölümü.

@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/di/injection.dart';
-import 'package:kilit_not/core/router/app_router.dart';
-import 'package:kilit_not/core/theme/app_theme.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_event.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_state.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/di/injection.dart';
+import 'package:kilit_notum/core/router/app_router.dart';
+import 'package:kilit_notum/core/theme/app_theme.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_event.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_event.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Uygulamanın kök widget'ı; merkezi tema ve BLoC sağlayıcılarını yönetir.

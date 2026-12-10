@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/core/constants/storage_keys.dart';
-import 'package:kilit_not/features/note/data/models/note_model.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/core/constants/storage_keys.dart';
+import 'package:kilit_notum/features/note/data/models/note_model.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Yerel depolama üzerinden not verisini okur, yazar ve temizler.
@@ -22,7 +22,8 @@ class NoteLocalDataSourceImpl implements NoteLocalDataSource {
 
   @override
   Future<NoteModel> getNote() async {
-    final preferredFontSize = _preferences
+    final preferredFontSize =
+        _preferences
             .getDouble(StorageKeys.preferredFontSize)
             ?.clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
             .toDouble() ??

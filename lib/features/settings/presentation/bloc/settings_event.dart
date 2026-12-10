@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:kilit_not/features/settings/domain/entities/app_theme_preference.dart';
+import 'package:kilit_notum/features/settings/domain/entities/app_theme_preference.dart';
 
 sealed class SettingsEvent extends Equatable {
   const SettingsEvent();

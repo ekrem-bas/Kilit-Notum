@@ -1,10 +1,10 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/widgets/app_icon_button.dart';
-import 'package:kilit_not/core/widgets/app_surface_card.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/widgets/app_icon_button.dart';
+import 'package:kilit_notum/core/widgets/app_surface_card.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Kalın, italik, altı çizili ve üstü çizili metin biçimlendirme grubu.

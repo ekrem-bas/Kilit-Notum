@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_colors.dart';
-import 'package:kilit_not/core/theme/app_theme.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/widgets/app_primary_button.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_colors.dart';
+import 'package:kilit_notum/core/theme/app_theme.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/widgets/app_primary_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

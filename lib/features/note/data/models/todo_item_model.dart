@@ -1,5 +1,5 @@
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
-import 'package:kilit_not/features/note/domain/entities/todo_item_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/todo_item_entity.dart';
 
 /// `TodoItemEntity` için JSON serileştirme modeli.
 class TodoItemModel extends TodoItemEntity {
@@ -23,8 +23,9 @@ class TodoItemModel extends TodoItemEntity {
     return TodoItemModel(
       id: json['id'] is String ? json['id'] as String : '',
       text: json['text'] is String ? json['text'] as String : '',
-      isCompleted:
-          json['isCompleted'] is bool ? json['isCompleted'] as bool : false,
+      isCompleted: json['isCompleted'] is bool
+          ? json['isCompleted'] as bool
+          : false,
       highlightColor: NoteHighlightColor.fromStorageKey(
         json['highlightColor'] as String?,
       ),
@@ -32,9 +33,9 @@ class TodoItemModel extends TodoItemEntity {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'text': text,
-        'isCompleted': isCompleted,
-        'highlightColor': highlightColor.storageKey,
-      };
+    'id': id,
+    'text': text,
+    'isCompleted': isCompleted,
+    'highlightColor': highlightColor.storageKey,
+  };
 }

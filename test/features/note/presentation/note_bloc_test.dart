@@ -1,15 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
-import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart';
-import 'package:kilit_not/features/note/domain/usecases/get_note_usecase.dart';
-import 'package:kilit_not/features/note/domain/usecases/save_note_usecase.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_state.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/domain/usecases/clear_note_usecase.dart';
+import 'package:kilit_notum/features/note/domain/usecases/get_note_usecase.dart';
+import 'package:kilit_notum/features/note/domain/usecases/save_note_usecase.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_event.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_state.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockGetNoteUseCase extends Mock implements GetNoteUseCase {}
@@ -32,15 +32,17 @@ void main() {
     saveNoteUseCase = _MockSaveNoteUseCase();
     clearNoteUseCase = _MockClearNoteUseCase();
     when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
-    when(() => clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')))
-        .thenAnswer((_) async {});
+    when(
+      () =>
+          clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')),
+    ).thenAnswer((_) async {});
   });
 
   NoteBloc buildBloc() => NoteBloc(
-        getNoteUseCase,
-        saveNoteUseCase,
-        clearNoteUseCase,
-      );
+    getNoteUseCase,
+    saveNoteUseCase,
+    clearNoteUseCase,
+  );
 
   group('NoteBloc', () {
     const sampleNote = NoteEntity(
@@ -156,7 +158,8 @@ void main() {
           ..add(const NoteTitleChanged('İlk'))
           ..add(const NoteTitleChanged('İlk İki'));
       },
-      wait: EditorConstants.autoSaveDebounce + const Duration(milliseconds: 100),
+      wait:
+          EditorConstants.autoSaveDebounce + const Duration(milliseconds: 100),
       verify: (bloc) {
         expect(bloc.state.hasUnsavedChanges, isFalse);
         expect(bloc.state.savedNote.title, 'İlk İki');

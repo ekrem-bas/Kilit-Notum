@@ -1,9 +1,9 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/utils/turkish_date_formatter.dart';
-import 'package:kilit_not/core/widgets/app_icon_button.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/utils/turkish_date_formatter.dart';
+import 'package:kilit_notum/core/widgets/app_icon_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Editör üst bilgi satırı: güncel Türkçe tarih, opsiyonel saat seçici, font boyutu ve temizle.

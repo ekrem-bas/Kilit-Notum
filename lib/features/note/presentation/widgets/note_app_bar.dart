@@ -1,8 +1,8 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/widgets/app_icon_button.dart';
-import 'package:kilit_not/core/widgets/app_logo_badge.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/widgets/app_icon_button.dart';
+import 'package:kilit_notum/core/widgets/app_logo_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/app_primary_button.dart';

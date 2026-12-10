@@ -1,7 +1,7 @@
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
-import 'package:kilit_not/features/note/presentation/controllers/rich_note_text_controller.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/presentation/controllers/rich_note_text_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Biçimlendirilmiş segment listesini kilit ekranı widget kartı içinde render eder.
@@ -28,15 +28,15 @@ class LockStyledNoteText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = context.textTheme.bodyMedium?.copyWith(
+    final baseStyle =
+        context.textTheme.bodyMedium?.copyWith(
           fontSize: fontSize,
           height: 1.5,
           color: baseColor,
         ) ??
         TextStyle(fontSize: fontSize, height: 1.5, color: baseColor);
 
-    final palette =
-        onGlass ? KilitNotThemeExtension.dark : context.kilitTheme;
+    final palette = onGlass ? KilitNotThemeExtension.dark : context.kilitTheme;
     final colorScheme = context.colorScheme;
 
     final lines = _splitSegmentsIntoLines(segments);
@@ -45,10 +45,12 @@ class LockStyledNoteText extends StatelessWidget {
 
     for (final line in lines) {
       final lineText = line.map((s) => s.text).join();
-      final isCheckedLine =
-          lineText.startsWith(RichNoteTextController.checkedBoxPrefix);
-      final isUncheckedLine =
-          lineText.startsWith(RichNoteTextController.uncheckedBoxPrefix);
+      final isCheckedLine = lineText.startsWith(
+        RichNoteTextController.checkedBoxPrefix,
+      );
+      final isUncheckedLine = lineText.startsWith(
+        RichNoteTextController.uncheckedBoxPrefix,
+      );
 
       if (isCheckedLine && !showCompletedTodos) {
         continue;
@@ -72,8 +74,9 @@ class LockStyledNoteText extends StatelessWidget {
       }
 
       // Yuvarlak checkbox glifini metin boyutuna göre ölçeklenmiş ikon olarak çiz.
-      final lineFontSize =
-          line.isNotEmpty ? (line.first.style.fontSize ?? fontSize) : fontSize;
+      final lineFontSize = line.isNotEmpty
+          ? (line.first.style.fontSize ?? fontSize)
+          : fontSize;
       spans.add(
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
@@ -145,8 +148,9 @@ class LockStyledNoteText extends StatelessWidget {
         remainingSkip -= seg.text.length;
         continue;
       }
-      final sliced =
-          remainingSkip > 0 ? seg.text.substring(remainingSkip) : seg.text;
+      final sliced = remainingSkip > 0
+          ? seg.text.substring(remainingSkip)
+          : seg.text;
       remainingSkip = 0;
       if (sliced.isNotEmpty) {
         result.add(StyledSegmentEntity(text: sliced, style: seg.style));

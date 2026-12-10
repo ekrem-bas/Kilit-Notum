@@ -12,35 +12,37 @@
 
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:kilit_not/core/di/register_module.dart' as _i975;
-import 'package:kilit_not/core/router/app_router.dart' as _i870;
-import 'package:kilit_not/core/services/home_widget_sync_service.dart' as _i987;
-import 'package:kilit_not/core/services/lock_widget_sync_service.dart' as _i759;
-import 'package:kilit_not/features/note/data/datasources/note_local_datasource.dart'
+import 'package:kilit_notum/core/di/register_module.dart' as _i975;
+import 'package:kilit_notum/core/router/app_router.dart' as _i870;
+import 'package:kilit_notum/core/services/home_widget_sync_service.dart'
+    as _i987;
+import 'package:kilit_notum/core/services/lock_widget_sync_service.dart'
+    as _i759;
+import 'package:kilit_notum/features/note/data/datasources/note_local_datasource.dart'
     as _i342;
-import 'package:kilit_not/features/note/data/repositories/note_repository_impl.dart'
+import 'package:kilit_notum/features/note/data/repositories/note_repository_impl.dart'
     as _i695;
-import 'package:kilit_not/features/note/domain/repositories/note_repository.dart'
+import 'package:kilit_notum/features/note/domain/repositories/note_repository.dart'
     as _i228;
-import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart'
+import 'package:kilit_notum/features/note/domain/usecases/clear_note_usecase.dart'
     as _i766;
-import 'package:kilit_not/features/note/domain/usecases/get_note_usecase.dart'
+import 'package:kilit_notum/features/note/domain/usecases/get_note_usecase.dart'
     as _i182;
-import 'package:kilit_not/features/note/domain/usecases/save_note_usecase.dart'
+import 'package:kilit_notum/features/note/domain/usecases/save_note_usecase.dart'
     as _i473;
-import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart'
+import 'package:kilit_notum/features/note/presentation/bloc/note_bloc.dart'
     as _i578;
-import 'package:kilit_not/features/settings/data/datasources/settings_local_datasource.dart'
+import 'package:kilit_notum/features/settings/data/datasources/settings_local_datasource.dart'
     as _i224;
-import 'package:kilit_not/features/settings/data/repositories/settings_repository_impl.dart'
+import 'package:kilit_notum/features/settings/data/repositories/settings_repository_impl.dart'
     as _i714;
-import 'package:kilit_not/features/settings/domain/repositories/settings_repository.dart'
+import 'package:kilit_notum/features/settings/domain/repositories/settings_repository.dart'
     as _i697;
-import 'package:kilit_not/features/settings/domain/usecases/get_settings_usecase.dart'
+import 'package:kilit_notum/features/settings/domain/usecases/get_settings_usecase.dart'
     as _i348;
-import 'package:kilit_not/features/settings/domain/usecases/save_settings_usecase.dart'
+import 'package:kilit_notum/features/settings/domain/usecases/save_settings_usecase.dart'
     as _i51;
-import 'package:kilit_not/features/settings/presentation/bloc/settings_bloc.dart'
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_bloc.dart'
     as _i723;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 

@@ -1,5 +1,5 @@
-import 'package:kilit_not/core/theme/app_colors.dart';
-import 'package:kilit_not/core/theme/app_typography.dart';
+import 'package:kilit_notum/core/theme/app_colors.dart';
+import 'package:kilit_notum/core/theme/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Standart ColorScheme dışında kalan KilitNot özel tema tokenları.
@@ -37,7 +37,9 @@ class KilitNotThemeExtension extends ThemeExtension<KilitNotThemeExtension> {
     highlightMint: AppColors.highlightMint,
     highlightBlush: AppColors.highlightBlush,
     activeToolSurface: AppColors.lightSurfaceVariant,
-    monoSmall: AppTypography.monoSmall(AppColors.lightColorScheme.onSurfaceVariant),
+    monoSmall: AppTypography.monoSmall(
+      AppColors.lightColorScheme.onSurfaceVariant,
+    ),
     displayMobile: AppTypography.displayMobile(
       AppColors.lightColorScheme.onSurface,
     ),
@@ -52,7 +54,9 @@ class KilitNotThemeExtension extends ThemeExtension<KilitNotThemeExtension> {
     highlightMint: AppColors.highlightMintDark,
     highlightBlush: AppColors.highlightBlushDark,
     activeToolSurface: AppColors.darkSurfaceVariant,
-    monoSmall: AppTypography.monoSmall(AppColors.darkColorScheme.onSurfaceVariant),
+    monoSmall: AppTypography.monoSmall(
+      AppColors.darkColorScheme.onSurfaceVariant,
+    ),
     displayMobile: AppTypography.displayMobile(
       AppColors.darkColorScheme.onSurface,
     ),

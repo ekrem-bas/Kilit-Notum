@@ -1,5 +1,5 @@
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// İkonlu ve kenarlıklı ikincil hap (pill) buton bileşeni.

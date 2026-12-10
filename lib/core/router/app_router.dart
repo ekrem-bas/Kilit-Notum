@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/core/router/app_routes.dart';
-import 'package:kilit_not/features/lock_preview/presentation/pages/lock_screen_preview_page.dart';
-import 'package:kilit_not/features/note/presentation/pages/note_editor_page.dart';
-import 'package:kilit_not/features/settings/presentation/pages/widget_settings_page.dart';
-import 'package:kilit_not/features/splash/presentation/pages/splash_page.dart';
+import 'package:kilit_notum/core/router/app_routes.dart';
+import 'package:kilit_notum/features/lock_preview/presentation/pages/lock_screen_preview_page.dart';
+import 'package:kilit_notum/features/note/presentation/pages/note_editor_page.dart';
+import 'package:kilit_notum/features/settings/presentation/pages/widget_settings_page.dart';
+import 'package:kilit_notum/features/splash/presentation/pages/splash_page.dart';
 
 /// Uygulamanın merkezi GoRouter yapılandırması.
 @lazySingleton

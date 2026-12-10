@@ -1,6 +1,6 @@
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
-import 'package:kilit_not/features/settings/domain/repositories/settings_repository.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/features/settings/domain/repositories/settings_repository.dart';
 
 /// Kayıtlı widget ve tema ayarlarını getirir.
 @lazySingleton

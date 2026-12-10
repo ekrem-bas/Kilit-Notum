@@ -1,6 +1,6 @@
-import 'package:kilit_not/core/theme/app_motion.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/theme/app_motion.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ayarlar ve tercih kartlarında kullanılan başlık, alt başlık ve onay kutusu satırı.

@@ -1,4 +1,4 @@
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
 
 /// Not verisi için repository sözleşmesi.
 abstract interface class NoteRepository {

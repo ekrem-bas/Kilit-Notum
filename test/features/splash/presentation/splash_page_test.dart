@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_theme.dart';
-import 'package:kilit_not/features/splash/presentation/pages/splash_page.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_theme.dart';
+import 'package:kilit_notum/features/splash/presentation/pages/splash_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

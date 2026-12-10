@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
-import 'package:kilit_not/features/settings/domain/usecases/get_settings_usecase.dart';
-import 'package:kilit_not/features/settings/domain/usecases/save_settings_usecase.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_event.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_state.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/features/settings/domain/usecases/get_settings_usecase.dart';
+import 'package:kilit_notum/features/settings/domain/usecases/save_settings_usecase.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_event.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_state.dart';
 
 @injectable
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {

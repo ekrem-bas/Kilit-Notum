@@ -1,27 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
-import 'package:kilit_not/features/note/presentation/controllers/rich_note_text_controller.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/presentation/controllers/rich_note_text_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('RichNoteTextController', () {
-    test('loadFromSegments and toSegments round-trip and merge adjacent runs', () {
-      final controller = RichNoteTextController();
-      controller.loadFromSegments(const [
-        StyledSegmentEntity(text: 'Merhaba ', style: SegmentStyle(isBold: true)),
-        StyledSegmentEntity(text: 'Dünya', style: SegmentStyle(isBold: true)),
-        StyledSegmentEntity(text: '!', style: SegmentStyle.plain),
-      ]);
+    test(
+      'loadFromSegments and toSegments round-trip and merge adjacent runs',
+      () {
+        final controller = RichNoteTextController();
+        controller.loadFromSegments(const [
+          StyledSegmentEntity(
+            text: 'Merhaba ',
+            style: SegmentStyle(isBold: true),
+          ),
+          StyledSegmentEntity(text: 'Dünya', style: SegmentStyle(isBold: true)),
+          StyledSegmentEntity(text: '!', style: SegmentStyle.plain),
+        ]);
 
-      expect(controller.text, 'Merhaba Dünya!');
-      expect(controller.toSegments(), const [
-        StyledSegmentEntity(
-          text: 'Merhaba Dünya',
-          style: SegmentStyle(isBold: true),
-        ),
-        StyledSegmentEntity(text: '!', style: SegmentStyle.plain),
-      ]);
-    });
+        expect(controller.text, 'Merhaba Dünya!');
+        expect(controller.toSegments(), const [
+          StyledSegmentEntity(
+            text: 'Merhaba Dünya',
+            style: SegmentStyle(isBold: true),
+          ),
+          StyledSegmentEntity(text: '!', style: SegmentStyle.plain),
+        ]);
+      },
+    );
 
     test('toggles bold/italic/underline/strikethrough on selected range', () {
       var changedCount = 0;
@@ -30,7 +36,10 @@ void main() {
         onDocumentChanged: () => changedCount++,
       );
 
-      controller.selection = const TextSelection(baseOffset: 0, extentOffset: 5);
+      controller.selection = const TextSelection(
+        baseOffset: 0,
+        extentOffset: 5,
+      );
       controller.toggleBold();
       controller.toggleItalic();
       controller.toggleUnderline();
@@ -75,24 +84,30 @@ void main() {
       ]);
     });
 
-    test('toggles highlight color off when same highlight is selected again', () {
-      final controller = RichNoteTextController(
-        initialSegments: const [StyledSegmentEntity(text: 'Ekmek')],
-      );
-      controller.selection = const TextSelection(baseOffset: 0, extentOffset: 5);
+    test(
+      'toggles highlight color off when same highlight is selected again',
+      () {
+        final controller = RichNoteTextController(
+          initialSegments: const [StyledSegmentEntity(text: 'Ekmek')],
+        );
+        controller.selection = const TextSelection(
+          baseOffset: 0,
+          extentOffset: 5,
+        );
 
-      controller.setHighlightColor(NoteHighlightColor.amber);
-      expect(
-        controller.toSegments().first.style.highlightColor,
-        NoteHighlightColor.amber,
-      );
+        controller.setHighlightColor(NoteHighlightColor.amber);
+        expect(
+          controller.toSegments().first.style.highlightColor,
+          NoteHighlightColor.amber,
+        );
 
-      controller.setHighlightColor(NoteHighlightColor.amber);
-      expect(
-        controller.toSegments().first.style.highlightColor,
-        NoteHighlightColor.none,
-      );
-    });
+        controller.setHighlightColor(NoteHighlightColor.amber);
+        expect(
+          controller.toSegments().first.style.highlightColor,
+          NoteHighlightColor.none,
+        );
+      },
+    );
 
     test('preserves surrounding styles when editing middle characters', () {
       final controller = RichNoteTextController(
@@ -132,7 +147,10 @@ void main() {
           ),
         ],
       );
-      controller.selection = const TextSelection(baseOffset: 0, extentOffset: 6);
+      controller.selection = const TextSelection(
+        baseOffset: 0,
+        extentOffset: 6,
+      );
       controller.clearFormatting();
 
       expect(controller.toSegments(), const [
@@ -153,36 +171,42 @@ void main() {
       expect(controller.text, 'İlk satır\nİkinci');
     });
 
-    test('toggleCheckboxOnCurrentLine inserts at cursor line and toggles off', () {
-      final controller = RichNoteTextController(
-        initialSegments: const [
-          StyledSegmentEntity(text: 'İlk satır\nİkinci satır\nÜçüncü'),
-        ],
-      );
-      controller.selection = const TextSelection.collapsed(offset: 13);
+    test(
+      'toggleCheckboxOnCurrentLine inserts at cursor line and toggles off',
+      () {
+        final controller = RichNoteTextController(
+          initialSegments: const [
+            StyledSegmentEntity(text: 'İlk satır\nİkinci satır\nÜçüncü'),
+          ],
+        );
+        controller.selection = const TextSelection.collapsed(offset: 13);
 
-      controller.toggleCheckboxOnCurrentLine();
-      expect(controller.text, 'İlk satır\n☐ İkinci satır\nÜçüncü');
-      expect(controller.selection.baseOffset, 15);
+        controller.toggleCheckboxOnCurrentLine();
+        expect(controller.text, 'İlk satır\n☐ İkinci satır\nÜçüncü');
+        expect(controller.selection.baseOffset, 15);
 
-      controller.toggleCheckboxOnCurrentLine();
-      expect(controller.text, 'İlk satır\nİkinci satır\nÜçüncü');
-    });
+        controller.toggleCheckboxOnCurrentLine();
+        expect(controller.text, 'İlk satır\nİkinci satır\nÜçüncü');
+      },
+    );
 
-    test('pressing Enter on non-empty checkbox line inserts new checkbox below', () {
-      final controller = RichNoteTextController(
-        initialSegments: const [StyledSegmentEntity(text: '☐ Ekmek al')],
-      );
-      controller.selection = const TextSelection.collapsed(offset: 10);
+    test(
+      'pressing Enter on non-empty checkbox line inserts new checkbox below',
+      () {
+        final controller = RichNoteTextController(
+          initialSegments: const [StyledSegmentEntity(text: '☐ Ekmek al')],
+        );
+        controller.selection = const TextSelection.collapsed(offset: 10);
 
-      controller.value = const TextEditingValue(
-        text: '☐ Ekmek al\n',
-        selection: TextSelection.collapsed(offset: 11),
-      );
+        controller.value = const TextEditingValue(
+          text: '☐ Ekmek al\n',
+          selection: TextSelection.collapsed(offset: 11),
+        );
 
-      expect(controller.text, '☐ Ekmek al\n☐ ');
-      expect(controller.selection.baseOffset, 13);
-    });
+        expect(controller.text, '☐ Ekmek al\n☐ ');
+        expect(controller.selection.baseOffset, 13);
+      },
+    );
 
     test('pressing Enter on empty checkbox line removes checkbox cleanly', () {
       final controller = RichNoteTextController(
@@ -199,23 +223,26 @@ void main() {
       expect(controller.selection.baseOffset, 11);
     });
 
-    test('toggleCheckboxCheckedAtCursorTap toggles checkbox only on box tap', () {
-      final controller = RichNoteTextController(
-        initialSegments: const [StyledSegmentEntity(text: '☐ Ekmek al')],
-      );
+    test(
+      'toggleCheckboxCheckedAtCursorTap toggles checkbox only on box tap',
+      () {
+        final controller = RichNoteTextController(
+          initialSegments: const [StyledSegmentEntity(text: '☐ Ekmek al')],
+        );
 
-      controller.selection = const TextSelection.collapsed(offset: 5);
-      expect(controller.toggleCheckboxCheckedAtCursorTap(), isFalse);
-      expect(controller.text, '☐ Ekmek al');
+        controller.selection = const TextSelection.collapsed(offset: 5);
+        expect(controller.toggleCheckboxCheckedAtCursorTap(), isFalse);
+        expect(controller.text, '☐ Ekmek al');
 
-      controller.selection = const TextSelection.collapsed(offset: 1);
-      expect(controller.toggleCheckboxCheckedAtCursorTap(), isTrue);
-      expect(controller.text, '☑ Ekmek al');
+        controller.selection = const TextSelection.collapsed(offset: 1);
+        expect(controller.toggleCheckboxCheckedAtCursorTap(), isTrue);
+        expect(controller.text, '☑ Ekmek al');
 
-      controller.selection = const TextSelection.collapsed(offset: 0);
-      expect(controller.toggleCheckboxCheckedAtCursorTap(), isTrue);
-      expect(controller.text, '☐ Ekmek al');
-    });
+        controller.selection = const TextSelection.collapsed(offset: 0);
+        expect(controller.toggleCheckboxCheckedAtCursorTap(), isTrue);
+        expect(controller.text, '☐ Ekmek al');
+      },
+    );
 
     test('typing "- " at line start converts to bullet point', () {
       final controller = RichNoteTextController(
@@ -256,19 +283,22 @@ void main() {
       expect(controller.text, 'abc- ');
     });
 
-    test('pressing Enter on non-empty bullet line inserts new bullet below', () {
-      final controller = RichNoteTextController(
-        initialSegments: const [StyledSegmentEntity(text: '• Elma')],
-      );
+    test(
+      'pressing Enter on non-empty bullet line inserts new bullet below',
+      () {
+        final controller = RichNoteTextController(
+          initialSegments: const [StyledSegmentEntity(text: '• Elma')],
+        );
 
-      controller.value = const TextEditingValue(
-        text: '• Elma\n',
-        selection: TextSelection.collapsed(offset: 7),
-      );
+        controller.value = const TextEditingValue(
+          text: '• Elma\n',
+          selection: TextSelection.collapsed(offset: 7),
+        );
 
-      expect(controller.text, '• Elma\n• ');
-      expect(controller.selection.baseOffset, 9);
-    });
+        expect(controller.text, '• Elma\n• ');
+        expect(controller.selection.baseOffset, 9);
+      },
+    );
 
     test('pressing Enter on empty bullet line removes bullet cleanly', () {
       final controller = RichNoteTextController(
@@ -324,26 +354,28 @@ void main() {
       },
     );
 
-    test('isCurrentLineCheckbox and isCurrentLineBullet track cursor line mode',
-        () {
-      final controller = RichNoteTextController(
-        initialSegments: const [
-          StyledSegmentEntity(text: 'Normal satır\n☐ Görev\n• Madde'),
-        ],
-      );
+    test(
+      'isCurrentLineCheckbox and isCurrentLineBullet track cursor line mode',
+      () {
+        final controller = RichNoteTextController(
+          initialSegments: const [
+            StyledSegmentEntity(text: 'Normal satır\n☐ Görev\n• Madde'),
+          ],
+        );
 
-      controller.selection = const TextSelection.collapsed(offset: 3);
-      expect(controller.isCurrentLineCheckbox, isFalse);
-      expect(controller.isCurrentLineBullet, isFalse);
+        controller.selection = const TextSelection.collapsed(offset: 3);
+        expect(controller.isCurrentLineCheckbox, isFalse);
+        expect(controller.isCurrentLineBullet, isFalse);
 
-      controller.selection = const TextSelection.collapsed(offset: 16);
-      expect(controller.isCurrentLineCheckbox, isTrue);
-      expect(controller.isCurrentLineBullet, isFalse);
+        controller.selection = const TextSelection.collapsed(offset: 16);
+        expect(controller.isCurrentLineCheckbox, isTrue);
+        expect(controller.isCurrentLineBullet, isFalse);
 
-      controller.selection = const TextSelection.collapsed(offset: 24);
-      expect(controller.isCurrentLineCheckbox, isFalse);
-      expect(controller.isCurrentLineBullet, isTrue);
-    });
+        controller.selection = const TextSelection.collapsed(offset: 24);
+        expect(controller.isCurrentLineCheckbox, isFalse);
+        expect(controller.isCurrentLineBullet, isTrue);
+      },
+    );
 
     testWidgets(
       'buildTextSpan renders round Material glyphs scaled at 1.25x with 1:1 text length',
@@ -379,7 +411,10 @@ void main() {
           uncheckedSpan.text,
           String.fromCharCode(Icons.radio_button_unchecked.codePoint),
         );
-        expect(uncheckedSpan.style?.fontFamily, Icons.radio_button_unchecked.fontFamily);
+        expect(
+          uncheckedSpan.style?.fontFamily,
+          Icons.radio_button_unchecked.fontFamily,
+        );
         expect(uncheckedSpan.style?.fontSize, 16 * 1.25);
         expect(uncheckedSpan.style?.color, Colors.transparent);
         expect(
@@ -412,7 +447,10 @@ void main() {
         initialSegments: const [StyledSegmentEntity(text: 'Merhaba Dünya')],
       );
 
-      controller.selection = const TextSelection(baseOffset: 8, extentOffset: 13);
+      controller.selection = const TextSelection(
+        baseOffset: 8,
+        extentOffset: 13,
+      );
       controller.increaseFontSize(16.0);
 
       final segments = controller.toSegments();

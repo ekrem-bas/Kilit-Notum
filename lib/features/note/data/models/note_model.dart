@@ -1,8 +1,8 @@
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/features/note/data/models/styled_segment_model.dart';
-import 'package:kilit_not/features/note/data/models/todo_item_model.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/features/note/data/models/styled_segment_model.dart';
+import 'package:kilit_notum/features/note/data/models/todo_item_model.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
 
 /// `NoteEntity` için JSON serileştirme modeli.
 class NoteModel extends NoteEntity {
@@ -60,14 +60,15 @@ class NoteModel extends NoteEntity {
     final rawFontSize = json['fontSize'];
     final parsedFontSize = rawFontSize is num
         ? rawFontSize
-            .toDouble()
-            .clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
-            .toDouble()
+              .toDouble()
+              .clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
+              .toDouble()
         : EditorConstants.defaultFontSize;
 
     final rawUpdatedAt = json['updatedAt'];
-    final parsedUpdatedAt =
-        rawUpdatedAt is String ? DateTime.tryParse(rawUpdatedAt) : null;
+    final parsedUpdatedAt = rawUpdatedAt is String
+        ? DateTime.tryParse(rawUpdatedAt)
+        : null;
 
     return NoteModel(
       title: json['title'] is String ? json['title'] as String : '',
@@ -75,23 +76,24 @@ class NoteModel extends NoteEntity {
       todos: parsedTodos,
       fontSize: parsedFontSize,
       alignment: NoteTextAlignment.fromStorageKey(json['alignment'] as String?),
-      reminderTime:
-          json['reminderTime'] is String ? json['reminderTime'] as String : null,
+      reminderTime: json['reminderTime'] is String
+          ? json['reminderTime'] as String
+          : null,
       updatedAt: parsedUpdatedAt,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'segments': segments
-            .map((s) => StyledSegmentModel.fromEntity(s).toJson())
-            .toList(growable: false),
-        'todos': todos
-            .map((t) => TodoItemModel.fromEntity(t).toJson())
-            .toList(growable: false),
-        'fontSize': fontSize,
-        'alignment': alignment.storageKey,
-        'reminderTime': reminderTime,
-        'updatedAt': updatedAt?.toIso8601String(),
-      };
+    'title': title,
+    'segments': segments
+        .map((s) => StyledSegmentModel.fromEntity(s).toJson())
+        .toList(growable: false),
+    'todos': todos
+        .map((t) => TodoItemModel.fromEntity(t).toJson())
+        .toList(growable: false),
+    'fontSize': fontSize,
+    'alignment': alignment.storageKey,
+    'reminderTime': reminderTime,
+    'updatedAt': updatedAt?.toIso8601String(),
+  };
 }

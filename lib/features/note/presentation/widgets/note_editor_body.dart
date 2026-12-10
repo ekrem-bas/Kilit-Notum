@@ -1,11 +1,11 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
-import 'package:kilit_not/features/note/domain/entities/todo_item_entity.dart';
-import 'package:kilit_not/features/note/presentation/controllers/rich_note_text_controller.dart';
-import 'package:kilit_not/features/note/presentation/widgets/note_empty_state_view.dart';
-import 'package:kilit_not/features/note/presentation/widgets/todo_list_section.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_notum/features/note/domain/entities/todo_item_entity.dart';
+import 'package:kilit_notum/features/note/presentation/controllers/rich_note_text_controller.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/note_empty_state_view.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/todo_list_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Başlık alanı, zengin metin editörü, yapılacaklar listesi ve boş durum kartını birleştirir.

@@ -1,6 +1,6 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// KilitNot uygulama ikonunu yuvarlatılmış çerçeve içinde gösterir.

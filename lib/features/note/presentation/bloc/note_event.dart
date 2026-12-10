@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
 
 sealed class NoteEvent extends Equatable {
   const NoteEvent();

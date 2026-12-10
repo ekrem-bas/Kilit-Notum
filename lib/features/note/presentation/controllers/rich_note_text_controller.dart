@@ -1,6 +1,6 @@
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Satır içi biçimlendirmeyi (kalın, italik, altı/üstü çizili, mürekkep, vurgu)
@@ -64,8 +64,9 @@ class RichNoteTextController extends TextEditingController {
 
     final fullText = buffer.toString();
     _hasPendingTypingStyle = false;
-    _activeStyle =
-        _charStyles.isNotEmpty ? _charStyles.last : SegmentStyle.plain;
+    _activeStyle = _charStyles.isNotEmpty
+        ? _charStyles.last
+        : SegmentStyle.plain;
 
     super.value = TextEditingValue(
       text: fullText,
@@ -133,24 +134,24 @@ class RichNoteTextController extends TextEditingController {
   }
 
   void toggleBold() => _toggleFlag(
-        getter: (s) => s.isBold,
-        setter: (s, v) => s.copyWith(isBold: v),
-      );
+    getter: (s) => s.isBold,
+    setter: (s, v) => s.copyWith(isBold: v),
+  );
 
   void toggleItalic() => _toggleFlag(
-        getter: (s) => s.isItalic,
-        setter: (s, v) => s.copyWith(isItalic: v),
-      );
+    getter: (s) => s.isItalic,
+    setter: (s, v) => s.copyWith(isItalic: v),
+  );
 
   void toggleUnderline() => _toggleFlag(
-        getter: (s) => s.isUnderline,
-        setter: (s, v) => s.copyWith(isUnderline: v),
-      );
+    getter: (s) => s.isUnderline,
+    setter: (s, v) => s.copyWith(isUnderline: v),
+  );
 
   void toggleStrikethrough() => _toggleFlag(
-        getter: (s) => s.isStrikethrough,
-        setter: (s, v) => s.copyWith(isStrikethrough: v),
-      );
+    getter: (s) => s.isStrikethrough,
+    setter: (s, v) => s.copyWith(isStrikethrough: v),
+  );
 
   void setInkColor(NoteInkColor color) {
     _applyStyleTransform((s) => s.copyWith(inkColor: color));
@@ -167,8 +168,9 @@ class RichNoteTextController extends TextEditingController {
       final target = allHaveColor ? NoteHighlightColor.none : color;
       _applyStyleTransform((s) => s.copyWith(highlightColor: target));
     } else {
-      final target =
-          _activeStyle.highlightColor == color ? NoteHighlightColor.none : color;
+      final target = _activeStyle.highlightColor == color
+          ? NoteHighlightColor.none
+          : color;
       _applyStyleTransform((s) => s.copyWith(highlightColor: target));
     }
   }
@@ -257,8 +259,10 @@ class RichNoteTextController extends TextEditingController {
       actualLineStart,
       List<SegmentStyle>.filled(_bulletPrefix.length, prefixStyle),
     );
-    final nextCursor =
-        (cursor + _bulletPrefix.length).clamp(0, nextText.length);
+    final nextCursor = (cursor + _bulletPrefix.length).clamp(
+      0,
+      nextText.length,
+    );
     _commitProgrammaticValue(nextText, nextCursor);
   }
 
@@ -273,10 +277,14 @@ class RichNoteTextController extends TextEditingController {
     final actualLineStart = _lineStartForOffset(currentText, cursor);
     _alignStylesLength(currentText.length);
 
-    final hasUnchecked =
-        currentText.startsWith(uncheckedBoxPrefix, actualLineStart);
-    final hasChecked =
-        currentText.startsWith(checkedBoxPrefix, actualLineStart);
+    final hasUnchecked = currentText.startsWith(
+      uncheckedBoxPrefix,
+      actualLineStart,
+    );
+    final hasChecked = currentText.startsWith(
+      checkedBoxPrefix,
+      actualLineStart,
+    );
 
     if (hasUnchecked || hasChecked) {
       const prefixLen = 2;
@@ -286,8 +294,10 @@ class RichNoteTextController extends TextEditingController {
         '',
       );
       _charStyles.removeRange(actualLineStart, actualLineStart + prefixLen);
-      final nextCursor =
-          (cursor - prefixLen).clamp(actualLineStart, nextText.length);
+      final nextCursor = (cursor - prefixLen).clamp(
+        actualLineStart,
+        nextText.length,
+      );
       _commitProgrammaticValue(nextText, nextCursor);
       return;
     }
@@ -311,8 +321,10 @@ class RichNoteTextController extends TextEditingController {
       actualLineStart,
       List<SegmentStyle>.filled(uncheckedBoxPrefix.length, SegmentStyle.plain),
     );
-    final nextCursor =
-        (cursor + uncheckedBoxPrefix.length).clamp(0, nextText.length);
+    final nextCursor = (cursor + uncheckedBoxPrefix.length).clamp(
+      0,
+      nextText.length,
+    );
     _commitProgrammaticValue(nextText, nextCursor);
   }
 
@@ -363,9 +375,14 @@ class RichNoteTextController extends TextEditingController {
     }
 
     _alignStylesLength(oldText.length);
-    final style =
-        lineStart < _charStyles.length ? _charStyles[lineStart] : _activeStyle;
-    final nextText = oldText.replaceRange(lineStart, lineStart + 1, _bulletPrefix);
+    final style = lineStart < _charStyles.length
+        ? _charStyles[lineStart]
+        : _activeStyle;
+    final nextText = oldText.replaceRange(
+      lineStart,
+      lineStart + 1,
+      _bulletPrefix,
+    );
     _charStyles.replaceRange(
       lineStart,
       lineStart + 1,
@@ -417,8 +434,11 @@ class RichNoteTextController extends TextEditingController {
 
     // Dolu checkbox veya bullet satırında Enter -> alt satıra yeni önek ekle.
     final continuation = '\n$continuationPrefix';
-    final nextText =
-        oldText.replaceRange(insertOffset, insertOffset, continuation);
+    final nextText = oldText.replaceRange(
+      insertOffset,
+      insertOffset,
+      continuation,
+    );
     _charStyles.insertAll(
       insertOffset,
       List<SegmentStyle>.filled(continuation.length, SegmentStyle.plain),
@@ -446,8 +466,9 @@ class RichNoteTextController extends TextEditingController {
 
   (int, int) _computeCommonAffixes(String oldText, String newText) {
     var prefix = 0;
-    final minLen =
-        oldText.length < newText.length ? oldText.length : newText.length;
+    final minLen = oldText.length < newText.length
+        ? oldText.length
+        : newText.length;
     while (prefix < minLen &&
         oldText.codeUnitAt(prefix) == newText.codeUnitAt(prefix)) {
       prefix++;
@@ -596,7 +617,8 @@ class RichNoteTextController extends TextEditingController {
     required _InlineCheckboxRole role,
     required bool isComposing,
   }) {
-    final baseFontSize = segmentStyle.fontSize ??
+    final baseFontSize =
+        segmentStyle.fontSize ??
         baseStyle.fontSize ??
         EditorConstants.defaultFontSize;
     if (role == _InlineCheckboxRole.uncheckedGlyph) {
@@ -639,7 +661,8 @@ class RichNoteTextController extends TextEditingController {
       decorations.add(TextDecoration.lineThrough);
     }
 
-    final Color? ink = role == _InlineCheckboxRole.completedText &&
+    final Color? ink =
+        role == _InlineCheckboxRole.completedText &&
             segmentStyle.inkColor == NoteInkColor.defaultInk
         ? colorScheme.onSurfaceVariant
         : switch (segmentStyle.inkColor) {
@@ -762,8 +785,9 @@ class RichNoteTextController extends TextEditingController {
 
     if (selection.isCollapsed) {
       final index = (selection.baseOffset - 1).clamp(0, _charStyles.length - 1);
-      _activeStyle =
-          selection.baseOffset <= 0 ? SegmentStyle.plain : _styleAt(index);
+      _activeStyle = selection.baseOffset <= 0
+          ? SegmentStyle.plain
+          : _styleAt(index);
       return;
     }
 

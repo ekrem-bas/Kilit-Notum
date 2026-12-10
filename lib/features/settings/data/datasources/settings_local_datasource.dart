@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/core/constants/storage_keys.dart';
-import 'package:kilit_not/features/settings/data/models/widget_settings_model.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/core/constants/storage_keys.dart';
+import 'package:kilit_notum/features/settings/data/models/widget_settings_model.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Yerel depolama üzerinden widget ve tema ayarlarını okur/yazar.

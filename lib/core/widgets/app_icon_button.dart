@@ -1,6 +1,6 @@
-import 'package:kilit_not/core/theme/app_motion.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/theme/app_motion.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Araç çubuğu ve AppBar için 36x36px boyutlu, 100ms tepkili ikon butonu.

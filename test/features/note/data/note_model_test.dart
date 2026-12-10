@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/features/note/data/models/note_model.dart';
-import 'package:kilit_not/features/note/data/models/styled_segment_model.dart';
-import 'package:kilit_not/features/note/data/models/todo_item_model.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/features/note/data/models/note_model.dart';
+import 'package:kilit_notum/features/note/data/models/styled_segment_model.dart';
+import 'package:kilit_notum/features/note/data/models/todo_item_model.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
 
 void main() {
   group('NoteModel', () {

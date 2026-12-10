@@ -1,12 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kilit_not/features/settings/domain/entities/app_theme_preference.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
-import 'package:kilit_not/features/settings/domain/usecases/get_settings_usecase.dart';
-import 'package:kilit_not/features/settings/domain/usecases/save_settings_usecase.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_event.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_state.dart';
+import 'package:kilit_notum/features/settings/domain/entities/app_theme_preference.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/features/settings/domain/usecases/get_settings_usecase.dart';
+import 'package:kilit_notum/features/settings/domain/usecases/save_settings_usecase.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_event.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_state.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockGetSettingsUseCase extends Mock implements GetSettingsUseCase {}
@@ -28,9 +28,9 @@ void main() {
   });
 
   SettingsBloc buildBloc() => SettingsBloc(
-        getSettingsUseCase,
-        saveSettingsUseCase,
-      );
+    getSettingsUseCase,
+    saveSettingsUseCase,
+  );
 
   group('SettingsBloc', () {
     const initialLoaded = WidgetSettingsEntity(
@@ -41,8 +41,7 @@ void main() {
     blocTest<SettingsBloc, SettingsState>(
       'emits [loading, loaded] when SettingsLoaded succeeds',
       build: () {
-        when(() => getSettingsUseCase())
-            .thenAnswer((_) async => initialLoaded);
+        when(() => getSettingsUseCase()).thenAnswer((_) async => initialLoaded);
         return buildBloc();
       },
       act: (bloc) => bloc.add(const SettingsLoaded()),
@@ -85,8 +84,9 @@ void main() {
     blocTest<SettingsBloc, SettingsState>(
       'immediately updates themePreference and persists when theme changes',
       build: buildBloc,
-      act: (bloc) =>
-          bloc.add(const SettingsThemePreferenceChanged(AppThemePreference.dark)),
+      act: (bloc) => bloc.add(
+        const SettingsThemePreferenceChanged(AppThemePreference.dark),
+      ),
       expect: () => [
         SettingsState(
           status: SettingsStatus.loaded,
@@ -118,8 +118,9 @@ void main() {
           ..add(const SettingsApplied());
       },
       verify: (bloc) {
-        final expected =
-            WidgetSettingsEntity.defaults.copyWith(backgroundOpacity: 0.80);
+        final expected = WidgetSettingsEntity.defaults.copyWith(
+          backgroundOpacity: 0.80,
+        );
         expect(bloc.state.status, SettingsStatus.saved);
         expect(bloc.state.settings, expected);
         expect(bloc.state.draftSettings, expected);

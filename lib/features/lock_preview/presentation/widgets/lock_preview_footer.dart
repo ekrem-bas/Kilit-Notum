@@ -1,8 +1,8 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/widgets/app_outlined_pill_button.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/widgets/app_outlined_pill_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Kilit ekranı önizlemesinin alt bölümündeki şeffaflık anahtarı ve kilit ekranı çerçeve ikonları.
@@ -30,8 +30,9 @@ class LockPreviewFooter extends StatelessWidget {
     final circleBorder = isDark
         ? colorScheme.outlineVariant
         : colorScheme.onPrimary.withValues(alpha: 0.2);
-    final circleIconColor =
-        isDark ? colorScheme.onSurface : colorScheme.onPrimary;
+    final circleIconColor = isDark
+        ? colorScheme.onSurface
+        : colorScheme.onPrimary;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

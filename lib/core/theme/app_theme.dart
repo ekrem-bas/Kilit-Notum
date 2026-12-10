@@ -1,21 +1,21 @@
-import 'package:kilit_not/core/theme/app_colors.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/theme/app_typography.dart';
+import 'package:kilit_notum/core/theme/app_colors.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/theme/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Uygulama genelindeki tek merkezi tema yapılandırması.
 abstract final class AppTheme {
   static ThemeData get light => _buildTheme(
-        colorScheme: AppColors.lightColorScheme,
-        extension: KilitNotThemeExtension.light,
-      );
+    colorScheme: AppColors.lightColorScheme,
+    extension: KilitNotThemeExtension.light,
+  );
 
   static ThemeData get dark => _buildTheme(
-        colorScheme: AppColors.darkColorScheme,
-        extension: KilitNotThemeExtension.dark,
-      );
+    colorScheme: AppColors.darkColorScheme,
+    extension: KilitNotThemeExtension.dark,
+  );
 
   static ThemeData _buildTheme({
     required ColorScheme colorScheme,
@@ -93,7 +93,9 @@ abstract final class AppTheme {
           foregroundColor: colorScheme.onPrimary,
           disabledBackgroundColor: colorScheme.surfaceContainerHighest,
           disabledForegroundColor: colorScheme.onSurfaceVariant,
-          shape: const RoundedRectangleBorder(borderRadius: AppRadii.borderFull),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadii.borderFull,
+          ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.gutterLg,
             vertical: AppSpacing.gutterSm,
@@ -110,7 +112,9 @@ abstract final class AppTheme {
             color: colorScheme.outlineVariant,
             width: AppSpacing.borderWidth,
           ),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadii.borderFull),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadii.borderFull,
+          ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.gutterLg,
             vertical: AppSpacing.gutterSm,

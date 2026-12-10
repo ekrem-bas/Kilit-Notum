@@ -1,8 +1,8 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/utils/turkish_date_formatter.dart';
-import 'package:kilit_not/core/widgets/app_icon_button.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/utils/turkish_date_formatter.dart';
+import 'package:kilit_notum/core/widgets/app_icon_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Kilit ekranı önizlemesinin üst bölümündeki geri tuşu, kilit ikonu, tarih ve saat başlığı.
@@ -20,8 +20,7 @@ class LockClockHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final overlayColor =
-        isDark ? colorScheme.onSurface : colorScheme.onPrimary;
+    final overlayColor = isDark ? colorScheme.onSurface : colorScheme.onPrimary;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
 
 /// Yapılacaklar listesindeki tek bir maddeyi temsil eden domain varlığı.
 class TodoItemEntity extends Equatable {

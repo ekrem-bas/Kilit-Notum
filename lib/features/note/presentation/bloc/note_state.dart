@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
 
 enum NoteStatus { initial, loading, loaded, saving, failure }
 

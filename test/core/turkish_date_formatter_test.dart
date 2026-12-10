@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kilit_not/core/utils/turkish_date_formatter.dart';
+import 'package:kilit_notum/core/utils/turkish_date_formatter.dart';
 
 void main() {
   group('TurkishDateFormatter', () {

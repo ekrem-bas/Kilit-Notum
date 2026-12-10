@@ -1,5 +1,5 @@
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
 
 /// `StyledSegmentEntity` için JSON serileştirme modeli.
 class StyledSegmentModel extends StyledSegmentEntity {
@@ -19,9 +19,9 @@ class StyledSegmentModel extends StyledSegmentEntity {
     final rawFontSize = json['fontSize'];
     final parsedFontSize = rawFontSize is num
         ? rawFontSize
-            .toDouble()
-            .clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
-            .toDouble()
+              .toDouble()
+              .clamp(EditorConstants.minFontSize, EditorConstants.maxFontSize)
+              .toDouble()
         : null;
 
     return StyledSegmentModel(
@@ -29,8 +29,9 @@ class StyledSegmentModel extends StyledSegmentEntity {
       style: SegmentStyle(
         isBold: json['isBold'] is bool ? json['isBold'] as bool : false,
         isItalic: json['isItalic'] is bool ? json['isItalic'] as bool : false,
-        isUnderline:
-            json['isUnderline'] is bool ? json['isUnderline'] as bool : false,
+        isUnderline: json['isUnderline'] is bool
+            ? json['isUnderline'] as bool
+            : false,
         isStrikethrough: json['isStrikethrough'] is bool
             ? json['isStrikethrough'] as bool
             : false,
@@ -44,13 +45,13 @@ class StyledSegmentModel extends StyledSegmentEntity {
   }
 
   Map<String, dynamic> toJson() => {
-        'text': text,
-        'isBold': style.isBold,
-        'isItalic': style.isItalic,
-        'isUnderline': style.isUnderline,
-        'isStrikethrough': style.isStrikethrough,
-        'inkColor': style.inkColor.storageKey,
-        'highlightColor': style.highlightColor.storageKey,
-        if (style.fontSize != null) 'fontSize': style.fontSize,
-      };
+    'text': text,
+    'isBold': style.isBold,
+    'isItalic': style.isItalic,
+    'isUnderline': style.isUnderline,
+    'isStrikethrough': style.isStrikethrough,
+    'inkColor': style.inkColor.storageKey,
+    'highlightColor': style.highlightColor.storageKey,
+    if (style.fontSize != null) 'fontSize': style.fontSize,
+  };
 }

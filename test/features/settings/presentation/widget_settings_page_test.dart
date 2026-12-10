@@ -1,22 +1,22 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_theme.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
-import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart';
-import 'package:kilit_not/features/note/domain/usecases/get_note_usecase.dart';
-import 'package:kilit_not/features/note/domain/usecases/save_note_usecase.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
-import 'package:kilit_not/features/settings/domain/entities/app_theme_preference.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
-import 'package:kilit_not/features/settings/domain/usecases/get_settings_usecase.dart';
-import 'package:kilit_not/features/settings/domain/usecases/save_settings_usecase.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_event.dart';
-import 'package:kilit_not/features/settings/presentation/pages/widget_settings_page.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_theme.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/domain/usecases/clear_note_usecase.dart';
+import 'package:kilit_notum/features/note/domain/usecases/get_note_usecase.dart';
+import 'package:kilit_notum/features/note/domain/usecases/save_note_usecase.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_event.dart';
+import 'package:kilit_notum/features/settings/domain/entities/app_theme_preference.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/features/settings/domain/usecases/get_settings_usecase.dart';
+import 'package:kilit_notum/features/settings/domain/usecases/save_settings_usecase.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_event.dart';
+import 'package:kilit_notum/features/settings/presentation/pages/widget_settings_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -60,8 +60,10 @@ void main() {
       ),
     );
     when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
-    when(() => clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')))
-        .thenAnswer((_) async {});
+    when(
+      () =>
+          clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')),
+    ).thenAnswer((_) async {});
   });
 
   Widget buildTestablePage({ThemeData? theme}) {
@@ -153,10 +155,12 @@ void main() {
       expect(animatedOpacities, hasLength(1));
 
       final ignorePointer = tester.widget<IgnorePointer>(
-        find.ancestor(
-          of: find.byType(Slider),
-          matching: find.byType(IgnorePointer),
-        ).first,
+        find
+            .ancestor(
+              of: find.byType(Slider),
+              matching: find.byType(IgnorePointer),
+            )
+            .first,
       );
       expect(ignorePointer.ignoring, isTrue);
     },

@@ -1,17 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kilit_not/core/router/app_routes.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_state.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_event.dart';
-import 'package:kilit_not/features/settings/presentation/bloc/settings_state.dart';
-import 'package:kilit_not/features/settings/presentation/widgets/appearance_settings_card.dart';
-import 'package:kilit_not/features/settings/presentation/widgets/content_preferences_card.dart';
-import 'package:kilit_not/features/settings/presentation/widgets/live_widget_preview_section.dart';
-import 'package:kilit_not/features/settings/presentation/widgets/settings_app_bar.dart';
-import 'package:kilit_not/features/settings/presentation/widgets/theme_mode_card.dart';
+import 'package:kilit_notum/core/router/app_routes.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_state.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_event.dart';
+import 'package:kilit_notum/features/settings/presentation/bloc/settings_state.dart';
+import 'package:kilit_notum/features/settings/presentation/widgets/appearance_settings_card.dart';
+import 'package:kilit_notum/features/settings/presentation/widgets/content_preferences_card.dart';
+import 'package:kilit_notum/features/settings/presentation/widgets/live_widget_preview_section.dart';
+import 'package:kilit_notum/features/settings/presentation/widgets/settings_app_bar.dart';
+import 'package:kilit_notum/features/settings/presentation/widgets/theme_mode_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Widget görünüm, içerik ve uygulama teması ayarları koordinatör sayfası.
@@ -78,24 +78,26 @@ class _WidgetSettingsPageState extends State<WidgetSettingsPage> {
                       const SizedBox(height: AppSpacing.section),
                       AppearanceSettingsCard(
                         settings: draft,
-                        onTransparentChanged: (val) => settingsBloc
-                            .add(SettingsTransparentChanged(val)),
+                        onTransparentChanged: (val) =>
+                            settingsBloc.add(SettingsTransparentChanged(val)),
                         onOpacityChanged: (val) =>
                             settingsBloc.add(SettingsOpacityChanged(val)),
                       ),
                       const SizedBox(height: AppSpacing.section),
                       ContentPreferencesCard(
                         settings: draft,
-                        onShowCompletedChanged: (val) => settingsBloc
-                            .add(SettingsShowCompletedTodosChanged(val)),
-                        onShowTimeBadgeChanged: (val) => settingsBloc
-                            .add(SettingsShowTimeBadgeChanged(val)),
+                        onShowCompletedChanged: (val) => settingsBloc.add(
+                          SettingsShowCompletedTodosChanged(val),
+                        ),
+                        onShowTimeBadgeChanged: (val) =>
+                            settingsBloc.add(SettingsShowTimeBadgeChanged(val)),
                       ),
                       const SizedBox(height: AppSpacing.section),
                       ThemeModeCard(
                         selectedTheme: settingsState.settings.themePreference,
-                        onThemeChanged: (pref) => settingsBloc
-                            .add(SettingsThemePreferenceChanged(pref)),
+                        onThemeChanged: (pref) => settingsBloc.add(
+                          SettingsThemePreferenceChanged(pref),
+                        ),
                       ),
                     ],
                   ),

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:kilit_not/features/settings/domain/entities/app_theme_preference.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/features/settings/domain/entities/app_theme_preference.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum SettingsStatus { initial, loading, loaded, saving, saved, failure }
@@ -19,10 +19,10 @@ class SettingsState extends Equatable {
   final String? errorMessage;
 
   ThemeMode get themeMode => switch (settings.themePreference) {
-        AppThemePreference.system => ThemeMode.system,
-        AppThemePreference.light => ThemeMode.light,
-        AppThemePreference.dark => ThemeMode.dark,
-      };
+    AppThemePreference.system => ThemeMode.system,
+    AppThemePreference.light => ThemeMode.light,
+    AppThemePreference.dark => ThemeMode.dark,
+  };
 
   bool get hasUnsavedChanges => settings != draftSettings;
 

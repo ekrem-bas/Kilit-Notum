@@ -1,18 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kilit_not/core/router/app_routes.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_state.dart';
-import 'package:kilit_not/features/note/presentation/controllers/rich_note_text_controller.dart';
-import 'package:kilit_not/features/note/presentation/widgets/formatting_toolbar.dart';
-import 'package:kilit_not/features/note/presentation/widgets/note_app_bar.dart';
-import 'package:kilit_not/features/note/presentation/widgets/note_editor_body.dart';
-import 'package:kilit_not/features/note/presentation/widgets/note_meta_row.dart';
-import 'package:kilit_not/features/note/presentation/widgets/save_feedback_toast.dart';
+import 'package:kilit_notum/core/router/app_routes.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_event.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_state.dart';
+import 'package:kilit_notum/features/note/presentation/controllers/rich_note_text_controller.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/formatting_toolbar.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/note_app_bar.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/note_editor_body.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/note_meta_row.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/save_feedback_toast.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tek sayfalık kilit ekranı not editörü koordinatör sayfası.
@@ -190,7 +190,9 @@ class _NoteEditorPageState extends State<NoteEditorPage>
                                   onClearNote: () => noteBloc.add(
                                     NoteCleared(
                                       preservedFontSize:
-                                          _bodyController.activeStyle.fontSize ??
+                                          _bodyController
+                                              .activeStyle
+                                              .fontSize ??
                                           note.fontSize,
                                     ),
                                   ),

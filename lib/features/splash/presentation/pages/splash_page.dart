@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/core/router/app_routes.dart';
-import 'package:kilit_not/core/theme/app_motion.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/features/splash/presentation/widgets/splash_brand_section.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/core/router/app_routes.dart';
+import 'package:kilit_notum/core/theme/app_motion.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/features/splash/presentation/widgets/splash_brand_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Uygulama açılış ekranı; kısa bir geçişin ardından ana ekrana yönlendirir.
@@ -36,7 +36,8 @@ class _SplashPageState extends State<SplashPage> {
       }
     });
 
-    final duration = widget.displayDuration ?? EditorConstants.splashMinDuration;
+    final duration =
+        widget.displayDuration ?? EditorConstants.splashMinDuration;
     _navigationTimer = Timer(duration, _handleCompleted);
   }
 

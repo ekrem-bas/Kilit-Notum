@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/core/theme/app_theme.dart';
-import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
-import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart';
-import 'package:kilit_not/features/note/domain/usecases/get_note_usecase.dart';
-import 'package:kilit_not/features/note/domain/usecases/save_note_usecase.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
-import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
-import 'package:kilit_not/features/note/presentation/pages/note_editor_page.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/core/theme/app_theme.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_notum/features/note/domain/usecases/clear_note_usecase.dart';
+import 'package:kilit_notum/features/note/domain/usecases/get_note_usecase.dart';
+import 'package:kilit_notum/features/note/domain/usecases/save_note_usecase.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_notum/features/note/presentation/bloc/note_event.dart';
+import 'package:kilit_notum/features/note/presentation/pages/note_editor_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -37,8 +37,10 @@ void main() {
 
     when(() => getNoteUseCase()).thenAnswer((_) async => NoteEntity.empty);
     when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
-    when(() => clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')))
-        .thenAnswer((_) async {});
+    when(
+      () =>
+          clearNoteUseCase(preservedFontSize: any(named: 'preservedFontSize')),
+    ).thenAnswer((_) async {});
   });
 
   Widget buildTestablePage({ThemeData? theme}) {
@@ -307,7 +309,9 @@ void main() {
       final controller = bodyField.controller!;
       // 2. satırın ortasına imleci yerleştir.
       const middleOffset = 20;
-      controller.selection = const TextSelection.collapsed(offset: middleOffset);
+      controller.selection = const TextSelection.collapsed(
+        offset: middleOffset,
+      );
       await tester.pump();
 
       await tester.pump(
@@ -316,7 +320,10 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => saveNoteUseCase(any())).called(1);
-      expect(controller.selection, const TextSelection.collapsed(offset: middleOffset));
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(offset: middleOffset),
+      );
     },
   );
 

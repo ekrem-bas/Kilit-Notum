@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kilit_not/features/settings/data/datasources/settings_local_datasource.dart';
-import 'package:kilit_not/features/settings/data/models/widget_settings_model.dart';
-import 'package:kilit_not/features/settings/data/repositories/settings_repository_impl.dart';
-import 'package:kilit_not/features/settings/domain/entities/app_theme_preference.dart';
-import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
+import 'package:kilit_notum/features/settings/data/datasources/settings_local_datasource.dart';
+import 'package:kilit_notum/features/settings/data/models/widget_settings_model.dart';
+import 'package:kilit_notum/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:kilit_notum/features/settings/domain/entities/app_theme_preference.dart';
+import 'package:kilit_notum/features/settings/domain/entities/widget_settings_entity.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSettingsLocalDataSource extends Mock

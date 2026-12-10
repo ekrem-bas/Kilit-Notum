@@ -1,10 +1,10 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_motion.dart';
-import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/widgets/app_surface_card.dart';
-import 'package:kilit_not/features/settings/domain/entities/app_theme_preference.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_motion.dart';
+import 'package:kilit_notum/core/theme/app_radii.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/widgets/app_surface_card.dart';
+import 'package:kilit_notum/features/settings/domain/entities/app_theme_preference.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Uygulama teması seçicisi (Sistem / Açık / Koyu).
@@ -85,8 +85,9 @@ class _ThemeOptionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final foreground =
-        isSelected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
+    final foreground = isSelected
+        ? colorScheme.onPrimary
+        : colorScheme.onSurfaceVariant;
 
     return Material(
       color: Colors.transparent,
@@ -101,8 +102,9 @@ class _ThemeOptionButton extends StatelessWidget {
             vertical: AppSpacing.gutterMd,
           ),
           decoration: BoxDecoration(
-            color:
-                isSelected ? colorScheme.primary : colorScheme.surfaceContainer,
+            color: isSelected
+                ? colorScheme.primary
+                : colorScheme.surfaceContainer,
             borderRadius: AppRadii.borderMd,
           ),
           child: Row(

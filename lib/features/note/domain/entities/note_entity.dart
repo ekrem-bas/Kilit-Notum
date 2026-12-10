@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
-import 'package:kilit_not/core/constants/editor_constants.dart';
-import 'package:kilit_not/core/utils/turkish_date_formatter.dart';
-import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
-import 'package:kilit_not/features/note/domain/entities/todo_item_entity.dart';
+import 'package:kilit_notum/core/constants/editor_constants.dart';
+import 'package:kilit_notum/core/utils/turkish_date_formatter.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/domain/entities/todo_item_entity.dart';
 
 /// Kilit ekranında gösterilen tekil notu ve yapılacaklar listesini temsil eder.
 class NoteEntity extends Equatable {
@@ -64,54 +64,55 @@ class NoteEntity extends Equatable {
       todos: todos ?? this.todos,
       fontSize: clampedFontSize,
       alignment: alignment ?? this.alignment,
-      reminderTime:
-          clearReminderTime ? null : (reminderTime ?? this.reminderTime),
+      reminderTime: clearReminderTime
+          ? null
+          : (reminderTime ?? this.reminderTime),
       updatedAt: clearUpdatedAt ? null : (updatedAt ?? this.updatedAt),
     );
   }
 
   /// Native widget senkronizasyon servisine gönderilecek serileştirilebilir veri.
   Map<String, dynamic> toSyncPayload() => {
-        'title': title,
-        'plainBody': plainBody,
-        'segments': segments
-            .map(
-              (s) => {
-                'text': s.text,
-                'isBold': s.style.isBold,
-                'isItalic': s.style.isItalic,
-                'isUnderline': s.style.isUnderline,
-                'isStrikethrough': s.style.isStrikethrough,
-                'inkColor': s.style.inkColor.storageKey,
-                'highlightColor': s.style.highlightColor.storageKey,
-                if (s.style.fontSize != null) 'fontSize': s.style.fontSize,
-              },
-            )
-            .toList(growable: false),
-        'todos': todos
-            .map(
-              (t) => {
-                'id': t.id,
-                'text': t.text,
-                'isCompleted': t.isCompleted,
-                'highlightColor': t.highlightColor.storageKey,
-              },
-            )
-            .toList(growable: false),
-        'fontSize': fontSize,
-        'alignment': alignment.storageKey,
-        'displayTimeBadge': displayTimeBadge,
-        'updatedAt': updatedAt?.toIso8601String(),
-      };
+    'title': title,
+    'plainBody': plainBody,
+    'segments': segments
+        .map(
+          (s) => {
+            'text': s.text,
+            'isBold': s.style.isBold,
+            'isItalic': s.style.isItalic,
+            'isUnderline': s.style.isUnderline,
+            'isStrikethrough': s.style.isStrikethrough,
+            'inkColor': s.style.inkColor.storageKey,
+            'highlightColor': s.style.highlightColor.storageKey,
+            if (s.style.fontSize != null) 'fontSize': s.style.fontSize,
+          },
+        )
+        .toList(growable: false),
+    'todos': todos
+        .map(
+          (t) => {
+            'id': t.id,
+            'text': t.text,
+            'isCompleted': t.isCompleted,
+            'highlightColor': t.highlightColor.storageKey,
+          },
+        )
+        .toList(growable: false),
+    'fontSize': fontSize,
+    'alignment': alignment.storageKey,
+    'displayTimeBadge': displayTimeBadge,
+    'updatedAt': updatedAt?.toIso8601String(),
+  };
 
   @override
   List<Object?> get props => [
-        title,
-        segments,
-        todos,
-        fontSize,
-        alignment,
-        reminderTime,
-        updatedAt,
-      ];
+    title,
+    segments,
+    todos,
+    fontSize,
+    alignment,
+    reminderTime,
+    updatedAt,
+  ];
 }

@@ -1,14 +1,14 @@
-import 'package:kilit_not/core/constants/app_strings.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
-import 'package:kilit_not/core/theme/app_theme_extension.dart';
-import 'package:kilit_not/core/widgets/app_icon_button.dart';
-import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
-import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
-import 'package:kilit_not/features/note/presentation/widgets/toolbar_alignment_group.dart';
-import 'package:kilit_not/features/note/presentation/widgets/toolbar_color_group.dart';
-import 'package:kilit_not/features/note/presentation/widgets/toolbar_font_size_group.dart';
-import 'package:kilit_not/features/note/presentation/widgets/toolbar_list_group.dart';
-import 'package:kilit_not/features/note/presentation/widgets/toolbar_text_style_group.dart';
+import 'package:kilit_notum/core/constants/app_strings.dart';
+import 'package:kilit_notum/core/theme/app_spacing.dart';
+import 'package:kilit_notum/core/theme/app_theme_extension.dart';
+import 'package:kilit_notum/core/widgets/app_icon_button.dart';
+import 'package:kilit_notum/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_notum/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/toolbar_alignment_group.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/toolbar_color_group.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/toolbar_font_size_group.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/toolbar_list_group.dart';
+import 'package:kilit_notum/features/note/presentation/widgets/toolbar_text_style_group.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Editörün altındaki yatay kaydırılabilir metin biçimlendirme araç çubuğu.

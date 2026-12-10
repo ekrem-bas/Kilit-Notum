@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:injectable/injectable.dart';
-import 'package:kilit_not/core/services/lock_widget_sync_service.dart';
+import 'package:kilit_notum/core/services/lock_widget_sync_service.dart';
 
 /// Native widget paylaşımlı depolama ve sağlayıcı sabitleri.
 abstract final class HomeWidgetConfig {
@@ -50,11 +50,10 @@ class FlutterHomeWidgetClient implements HomeWidgetClient {
   Future<void> updateWidget({
     required String androidName,
     String? iOSName,
-  }) =>
-      HomeWidget.updateWidget(
-        androidName: androidName,
-        iOSName: iOSName,
-      );
+  }) => HomeWidget.updateWidget(
+    androidName: androidName,
+    iOSName: iOSName,
+  );
 }
 
 /// Not ve ayar verilerini `home_widget` üzerinden Android/iOS native widget'larına aktarır.
