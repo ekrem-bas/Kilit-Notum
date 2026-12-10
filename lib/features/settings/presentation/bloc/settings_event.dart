@@ -34,15 +34,6 @@ final class SettingsOpacityChanged extends SettingsEvent {
   List<Object?> get props => [opacity];
 }
 
-final class SettingsFrostedGlassChanged extends SettingsEvent {
-  const SettingsFrostedGlassChanged(this.isEnabled);
-
-  final bool isEnabled;
-
-  @override
-  List<Object?> get props => [isEnabled];
-}
-
 final class SettingsShowCompletedTodosChanged extends SettingsEvent {
   const SettingsShowCompletedTodosChanged(this.showCompleted);
 

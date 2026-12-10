@@ -148,6 +148,24 @@ void main() {
     );
 
     blocTest<NoteBloc, NoteState>(
+      'debounces rapid edits and auto-saves once after inactivity',
+      build: buildBloc,
+      act: (bloc) {
+        bloc
+          ..add(const NoteTitleChanged('İlk'))
+          ..add(const NoteTitleChanged('İlk İki'));
+      },
+      wait: EditorConstants.autoSaveDebounce + const Duration(milliseconds: 100),
+      verify: (bloc) {
+        expect(bloc.state.hasUnsavedChanges, isFalse);
+        expect(bloc.state.savedNote.title, 'İlk İki');
+        expect(bloc.state.isJustUpdated, isTrue);
+        expect(bloc.state.showSaveFeedback, isFalse);
+        verify(() => saveNoteUseCase(any())).called(1);
+      },
+    );
+
+    blocTest<NoteBloc, NoteState>(
       'clears note and resets state on NoteCleared',
       build: buildBloc,
       act: (bloc) {

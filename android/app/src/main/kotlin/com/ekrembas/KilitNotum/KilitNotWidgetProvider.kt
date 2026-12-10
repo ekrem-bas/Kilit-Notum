@@ -96,7 +96,6 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
         )
 
         val isTransparent = settingsJson?.optBoolean("isTransparentBackground", true) ?: true
-        val isFrostedGlass = settingsJson?.optBoolean("isFrostedGlassEnabled", true) ?: true
         val backgroundOpacity = (settingsJson?.optDouble("backgroundOpacity", 0.40) ?: 0.40)
             .coerceIn(0.10, 0.90)
         val showTimeBadge = settingsJson?.optBoolean("showTimeBadge", true) ?: true
@@ -105,7 +104,6 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
         val palette = KilitNotWidgetHelper.resolvePalette(
             isDark = isDark,
             isTransparent = isTransparent,
-            isFrostedGlass = isFrostedGlass,
             opacity = backgroundOpacity,
         )
 
@@ -127,7 +125,6 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
             if (shouldHideEmpty) {
                 views.setViewVisibility(android.R.id.background, View.GONE)
                 views.setViewVisibility(R.id.widget_bg_fill, View.GONE)
-                views.setViewVisibility(R.id.widget_bg_frost, View.GONE)
                 views.setViewVisibility(R.id.widget_bg_border, View.GONE)
                 views.setViewVisibility(R.id.widget_content, View.GONE)
                 appWidgetManager.updateAppWidget(widgetId, views)
@@ -138,13 +135,6 @@ open class KilitNotWidgetProvider : HomeWidgetProvider() {
             views.setViewVisibility(R.id.widget_bg_fill, View.VISIBLE)
             views.setViewVisibility(R.id.widget_bg_border, View.VISIBLE)
             views.setViewVisibility(R.id.widget_content, View.VISIBLE)
-
-            if (isTransparent && isFrostedGlass && palette.frostAlpha > 0) {
-                views.setViewVisibility(R.id.widget_bg_frost, View.VISIBLE)
-                views.setInt(R.id.widget_bg_frost, "setImageAlpha", palette.frostAlpha)
-            } else {
-                views.setViewVisibility(R.id.widget_bg_frost, View.GONE)
-            }
 
             val launchIntent = HomeWidgetLaunchIntent.getActivity(
                 context,

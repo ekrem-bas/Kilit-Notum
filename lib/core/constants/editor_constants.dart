@@ -10,5 +10,6 @@ abstract final class EditorConstants {
   static const double defaultWidgetOpacity = 0.40;
 
   static const Duration saveFeedbackDuration = Duration(seconds: 2);
+  static const Duration autoSaveDebounce = Duration(milliseconds: 1500);
   static const Duration splashMinDuration = Duration(milliseconds: 900);
 }

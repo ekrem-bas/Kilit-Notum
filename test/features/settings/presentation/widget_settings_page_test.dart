@@ -135,7 +135,7 @@ void main() {
   });
 
   testWidgets(
-    'disables and mutes frosted glass and opacity when transparent background is off',
+    'disables and mutes opacity slider when transparent background is off',
     (tester) async {
       await tester.pumpWidget(buildTestablePage());
       await tester.pumpAndSettle();
@@ -145,18 +145,19 @@ void main() {
       await tester.tap(transparentTile);
       await tester.pumpAndSettle();
 
-      expect(find.text(AppStrings.frostedGlassDisabledTooltip), findsOneWidget);
-
-      final frostedTile = find.text(AppStrings.frostedGlassTitle);
-      await tester.ensureVisible(frostedTile);
-      await tester.tap(frostedTile);
-      await tester.pumpAndSettle();
-
       final animatedOpacities = tester
           .widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity))
           .where((w) => w.opacity == 0.42)
           .toList();
-      expect(animatedOpacities, hasLength(2));
+      expect(animatedOpacities, hasLength(1));
+
+      final ignorePointer = tester.widget<IgnorePointer>(
+        find.ancestor(
+          of: find.byType(Slider),
+          matching: find.byType(IgnorePointer),
+        ).first,
+      );
+      expect(ignorePointer.ignoring, isTrue);
     },
   );
 }

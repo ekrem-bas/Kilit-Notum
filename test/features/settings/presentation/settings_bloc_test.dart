@@ -63,7 +63,6 @@ void main() {
         bloc
           ..add(const SettingsTransparentChanged(false))
           ..add(const SettingsOpacityChanged(0.75))
-          ..add(const SettingsFrostedGlassChanged(false))
           ..add(const SettingsShowCompletedTodosChanged(false))
           ..add(const SettingsShowTimeBadgeChanged(false));
       },
@@ -74,7 +73,6 @@ void main() {
           const WidgetSettingsEntity(
             isTransparentBackground: false,
             backgroundOpacity: 0.75,
-            isFrostedGlassEnabled: false,
             showCompletedTodos: false,
             showTimeBadge: false,
           ),

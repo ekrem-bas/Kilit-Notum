@@ -16,7 +16,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<SettingsDraftReset>(_onDraftReset);
     on<SettingsTransparentChanged>(_onTransparentChanged);
     on<SettingsOpacityChanged>(_onOpacityChanged);
-    on<SettingsFrostedGlassChanged>(_onFrostedGlassChanged);
     on<SettingsShowCompletedTodosChanged>(_onShowCompletedTodosChanged);
     on<SettingsShowTimeBadgeChanged>(_onShowTimeBadgeChanged);
     on<SettingsThemePreferenceChanged>(_onThemePreferenceChanged);
@@ -87,20 +86,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         status: SettingsStatus.loaded,
         draftSettings: state.draftSettings.copyWith(
           backgroundOpacity: event.opacity,
-        ),
-      ),
-    );
-  }
-
-  void _onFrostedGlassChanged(
-    SettingsFrostedGlassChanged event,
-    Emitter<SettingsState> emit,
-  ) {
-    emit(
-      state.copyWith(
-        status: SettingsStatus.loaded,
-        draftSettings: state.draftSettings.copyWith(
-          isFrostedGlassEnabled: event.isEnabled,
         ),
       ),
     );

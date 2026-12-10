@@ -38,7 +38,6 @@ private class KilitNotWidgetFactory(
         )
 
         val isTransparent = settingsJson?.optBoolean("isTransparentBackground", true) ?: true
-        val isFrostedGlass = settingsJson?.optBoolean("isFrostedGlassEnabled", true) ?: true
         val backgroundOpacity = (settingsJson?.optDouble("backgroundOpacity", 0.40) ?: 0.40)
             .coerceIn(0.10, 0.90)
         val showCompletedTodos = settingsJson?.optBoolean("showCompletedTodos", true) ?: true
@@ -47,7 +46,6 @@ private class KilitNotWidgetFactory(
         val palette = KilitNotWidgetHelper.resolvePalette(
             isDark = isDark,
             isTransparent = isTransparent,
-            isFrostedGlass = isFrostedGlass,
             opacity = backgroundOpacity,
         )
         foregroundColor = palette.foregroundColor

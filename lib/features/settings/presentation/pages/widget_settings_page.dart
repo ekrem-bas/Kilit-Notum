@@ -82,8 +82,6 @@ class _WidgetSettingsPageState extends State<WidgetSettingsPage> {
                             .add(SettingsTransparentChanged(val)),
                         onOpacityChanged: (val) =>
                             settingsBloc.add(SettingsOpacityChanged(val)),
-                        onFrostedGlassChanged: (val) => settingsBloc
-                            .add(SettingsFrostedGlassChanged(val)),
                       ),
                       const SizedBox(height: AppSpacing.section),
                       ContentPreferencesCard(

@@ -31,6 +31,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     on<NoteTodoHighlightChanged>(_onTodoHighlightChanged);
     on<NoteTodoDeleted>(_onTodoDeleted);
     on<NoteSaved>(_onSaved);
+    on<NoteAutoSaved>(_onAutoSaved);
     on<NoteSaveFeedbackDismissed>(_onSaveFeedbackDismissed);
     on<NoteCleared>(_onCleared);
   }
@@ -40,12 +41,14 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
   final ClearNoteUseCase _clearNoteUseCase;
 
   Timer? _feedbackTimer;
+  Timer? _autoSaveTimer;
   int _todoCounter = 0;
 
   Future<void> _onLoaded(
     NoteLoaded event,
     Emitter<NoteState> emit,
   ) async {
+    _autoSaveTimer?.cancel();
     emit(state.copyWith(status: NoteStatus.loading, clearError: true));
     try {
       final loaded = await _getNoteUseCase();
@@ -187,6 +190,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     NoteSaved event,
     Emitter<NoteState> emit,
   ) async {
+    _autoSaveTimer?.cancel();
     emit(state.copyWith(status: NoteStatus.saving, clearError: true));
     final noteToSave = state.note.copyWith(updatedAt: DateTime.now());
     try {
@@ -219,6 +223,33 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     }
   }
 
+  Future<void> _onAutoSaved(
+    NoteAutoSaved event,
+    Emitter<NoteState> emit,
+  ) async {
+    if (!state.hasUnsavedChanges || state.status == NoteStatus.saving) return;
+    final noteToSave = state.note.copyWith(updatedAt: DateTime.now());
+    try {
+      await _saveNoteUseCase(noteToSave);
+      emit(
+        state.copyWith(
+          status: NoteStatus.loaded,
+          note: noteToSave,
+          savedNote: noteToSave,
+          showSaveFeedback: false,
+          isJustUpdated: true,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          status: NoteStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
   void _onSaveFeedbackDismissed(
     NoteSaveFeedbackDismissed event,
     Emitter<NoteState> emit,
@@ -230,6 +261,7 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
     NoteCleared event,
     Emitter<NoteState> emit,
   ) async {
+    _autoSaveTimer?.cancel();
     _feedbackTimer?.cancel();
     emit(state.copyWith(status: NoteStatus.saving, clearError: true));
     try {
@@ -262,10 +294,22 @@ class NoteBloc extends Bloc<NoteEvent, NoteState> {
         clearError: true,
       ),
     );
+    _autoSaveTimer?.cancel();
+    if (updatedNote != state.savedNote) {
+      _autoSaveTimer = Timer(
+        EditorConstants.autoSaveDebounce,
+        () {
+          if (!isClosed) {
+            add(const NoteAutoSaved());
+          }
+        },
+      );
+    }
   }
 
   @override
   Future<void> close() {
+    _autoSaveTimer?.cancel();
     _feedbackTimer?.cancel();
     return super.close();
   }

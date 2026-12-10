@@ -14,7 +14,6 @@ struct KilitNotEntry: TimelineEntry {
     let body: String
     let timeBadge: String?
     let isTransparent: Bool
-    let isFrostedGlassEnabled: Bool
     let backgroundOpacity: Double
     let showCompletedTodos: Bool
     let showTimeBadge: Bool
@@ -28,7 +27,6 @@ struct KilitNotProvider: TimelineProvider {
             body: "○ Eczaneden reçeteyi al\n○ Fırından ekmek al",
             timeBadge: "19:30",
             isTransparent: true,
-            isFrostedGlassEnabled: true,
             backgroundOpacity: 0.40,
             showCompletedTodos: true,
             showTimeBadge: true
@@ -52,7 +50,6 @@ struct KilitNotProvider: TimelineProvider {
         let rawTime = defaults?.string(forKey: noteTimeKey)
 
         var isTransparent = true
-        var isFrostedGlass = true
         var opacity = 0.40
         var showCompleted = true
         var showTime = true
@@ -61,7 +58,6 @@ struct KilitNotProvider: TimelineProvider {
            let data = settingsRaw.data(using: .utf8),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             isTransparent = json["isTransparentBackground"] as? Bool ?? true
-            isFrostedGlass = json["isFrostedGlassEnabled"] as? Bool ?? true
             opacity = json["backgroundOpacity"] as? Double ?? 0.40
             showCompleted = json["showCompletedTodos"] as? Bool ?? true
             showTime = json["showTimeBadge"] as? Bool ?? true
@@ -83,7 +79,6 @@ struct KilitNotProvider: TimelineProvider {
             body: rawBody,
             timeBadge: rawTime,
             isTransparent: isTransparent,
-            isFrostedGlassEnabled: isFrostedGlass,
             backgroundOpacity: opacity,
             showCompletedTodos: showCompleted,
             showTimeBadge: showTime
@@ -134,12 +129,7 @@ struct KilitNotWidgetEntryView: View {
             }
             .padding()
             .containerBackground(for: .widget) {
-                if entry.isTransparent && entry.isFrostedGlassEnabled {
-                    ZStack {
-                        Rectangle().fill(.ultraThinMaterial)
-                        Color.black.opacity(entry.backgroundOpacity * 0.65)
-                    }
-                } else if entry.isTransparent {
+                if entry.isTransparent {
                     Color.black.opacity(entry.backgroundOpacity)
                 } else {
                     Color(red: 0.969, green: 0.953, blue: 0.929)

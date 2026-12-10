@@ -8,20 +8,18 @@ import 'package:kilit_not/core/widgets/app_surface_card.dart';
 import 'package:kilit_not/features/settings/domain/entities/widget_settings_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Görünüm ve Şeffaflık ayarları kartı: şeffaf arka plan, opaklık kaydırıcısı ve buzlu cam.
+/// Görünüm ve Şeffaflık ayarları kartı: şeffaf arka plan ve opaklık kaydırıcısı.
 class AppearanceSettingsCard extends StatelessWidget {
   const AppearanceSettingsCard({
     super.key,
     required this.settings,
     required this.onTransparentChanged,
     required this.onOpacityChanged,
-    required this.onFrostedGlassChanged,
   });
 
   final WidgetSettingsEntity settings;
   final ValueChanged<bool> onTransparentChanged;
   final ValueChanged<double> onOpacityChanged;
-  final ValueChanged<bool> onFrostedGlassChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -83,20 +81,6 @@ class AppearanceSettingsCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-              const Divider(),
-              AppCheckboxTile(
-                title: AppStrings.frostedGlassTitle,
-                subtitle: settings.isTransparentBackground
-                    ? AppStrings.frostedGlassSubtitle
-                    : AppStrings.frostedGlassDisabledTooltip,
-                value: settings.isTransparentBackground
-                    ? settings.isFrostedGlassEnabled
-                    : false,
-                enabled: settings.isTransparentBackground,
-                onChanged: settings.isTransparentBackground
-                    ? onFrostedGlassChanged
-                    : null,
               ),
             ],
           ),

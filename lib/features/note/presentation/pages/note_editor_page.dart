@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kilit_not/core/router/app_routes.dart';
@@ -58,7 +59,7 @@ class _NoteEditorPageState extends State<NoteEditorPage>
       _titleController.text = note.title;
     }
     if (_bodyController.text != note.plainBody ||
-        _bodyController.toSegments() != note.segments) {
+        !listEquals(_bodyController.toSegments(), note.segments)) {
       _bodyController.loadFromSegments(note.segments);
     }
   }
@@ -121,7 +122,7 @@ class _NoteEditorPageState extends State<NoteEditorPage>
     return BlocConsumer<NoteBloc, NoteState>(
       listenWhen: (previous, current) {
         final justLoaded =
-            previous.status != current.status &&
+            previous.status == NoteStatus.loading &&
             current.status == NoteStatus.loaded;
         final wasCleared =
             previous.note != current.note &&
@@ -129,7 +130,8 @@ class _NoteEditorPageState extends State<NoteEditorPage>
             (_titleController.text.isNotEmpty ||
                 _bodyController.text.isNotEmpty);
         final syncedFromWidget =
-            previous.savedNote != current.savedNote && !current.hasUnsavedChanges;
+            previous.savedNote != current.savedNote &&
+            !current.hasUnsavedChanges;
         return justLoaded || wasCleared || syncedFromWidget;
       },
       listener: (context, state) {
@@ -145,7 +147,7 @@ class _NoteEditorPageState extends State<NoteEditorPage>
               NoteAppBar(
                 statusLabel: state.statusLabel,
                 canSave: state.canSave,
-                showSaveFeedback: state.showSaveFeedback,
+                isSaved: state.isSaved,
                 onSave: () => noteBloc.add(const NoteSaved()),
                 onOpenLockPreview: () => context.push(AppRoutes.lockPreview),
                 onOpenSettings: () => context.push(AppRoutes.widgetSettings),
@@ -157,8 +159,6 @@ class _NoteEditorPageState extends State<NoteEditorPage>
                   child: Stack(
                     children: [
                       SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.pageMargin,
                           AppSpacing.section,
@@ -173,7 +173,8 @@ class _NoteEditorPageState extends State<NoteEditorPage>
                               fontSize: note.fontSize,
                               reminderTime: note.reminderTime,
                               canClear:
-                                  !state.isEmptyNote || !state.savedNote.isEmpty,
+                                  !state.isEmptyNote ||
+                                  !state.savedNote.isEmpty,
                               onPickReminderTime: () => _pickReminderTime(
                                 context,
                                 note.reminderTime,
@@ -195,8 +196,8 @@ class _NoteEditorPageState extends State<NoteEditorPage>
                               isEmptyNote: state.isEmptyNote,
                               onTitleChanged: (value) =>
                                   noteBloc.add(NoteTitleChanged(value)),
-                              onBodyTap:
-                                  _bodyController.toggleCheckboxCheckedAtCursorTap,
+                              onBodyTap: _bodyController
+                                  .toggleCheckboxCheckedAtCursorTap,
                               onStartWithTodo: _handleInsertInlineCheckbox,
                               onTodoToggled: (id) =>
                                   noteBloc.add(NoteTodoToggled(id)),

@@ -25,7 +25,7 @@ class AppPrimaryButton extends StatelessWidget {
           minimumSize: const Size(0, 38),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.gutterLg,
+            horizontal: AppSpacing.gutterMd,
             vertical: AppSpacing.gutterSm,
           ),
         ),

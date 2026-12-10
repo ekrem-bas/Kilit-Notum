@@ -37,7 +37,6 @@ object KilitNotWidgetHelper {
     data class WidgetPalette(
         val fillRgb: Int,
         val fillAlpha: Int,
-        val frostAlpha: Int,
         val borderRgb: Int,
         val borderAlpha: Int,
         val foregroundColor: Int,
@@ -83,23 +82,16 @@ object KilitNotWidgetHelper {
     fun resolvePalette(
         isDark: Boolean,
         isTransparent: Boolean,
-        isFrostedGlass: Boolean,
         opacity: Double,
     ): WidgetPalette {
         val alphaInt = (opacity * 255).roundToInt().coerceIn(26, 230)
-        val frostAlpha = if (isTransparent && isFrostedGlass) {
-            if (isDark) 130 else 175
-        } else {
-            0
-        }
         return if (isTransparent) {
             if (isDark) {
                 WidgetPalette(
                     fillRgb = Color.parseColor("#1C1C18"),
                     fillAlpha = alphaInt,
-                    frostAlpha = frostAlpha,
-                    borderRgb = if (isFrostedGlass) Color.parseColor("#FFFFFF") else Color.parseColor("#57423D"),
-                    borderAlpha = if (isFrostedGlass) 96 else 255,
+                    borderRgb = Color.parseColor("#57423D"),
+                    borderAlpha = 255,
                     foregroundColor = Color.parseColor("#E6E2DC"),
                     mutedColor = Color.parseColor("#DEC0B9"),
                     secondaryColor = Color.parseColor("#95D4B3"),
@@ -114,9 +106,8 @@ object KilitNotWidgetHelper {
                 WidgetPalette(
                     fillRgb = Color.parseColor("#31302D"),
                     fillAlpha = alphaInt,
-                    frostAlpha = frostAlpha,
                     borderRgb = Color.parseColor("#FFFFFF"),
-                    borderAlpha = if (isFrostedGlass) 128 else 64,
+                    borderAlpha = 64,
                     foregroundColor = Color.parseColor("#FFFFFF"),
                     mutedColor = Color.argb(204, 0xFF, 0xFF, 0xFF),
                     secondaryColor = Color.parseColor("#95D4B3"),
@@ -133,7 +124,6 @@ object KilitNotWidgetHelper {
                 WidgetPalette(
                     fillRgb = Color.parseColor("#1C1C18"),
                     fillAlpha = 255,
-                    frostAlpha = 0,
                     borderRgb = Color.parseColor("#57423D"),
                     borderAlpha = 255,
                     foregroundColor = Color.parseColor("#E6E2DC"),
@@ -150,7 +140,6 @@ object KilitNotWidgetHelper {
                 WidgetPalette(
                     fillRgb = Color.parseColor("#F7F3ED"),
                     fillAlpha = 255,
-                    frostAlpha = 0,
                     borderRgb = Color.parseColor("#DEC0B9"),
                     borderAlpha = 255,
                     foregroundColor = Color.parseColor("#1C1C18"),

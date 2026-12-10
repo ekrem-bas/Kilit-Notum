@@ -3,8 +3,9 @@ import 'package:kilit_not/core/theme/app_spacing.dart';
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
 import 'package:kilit_not/core/widgets/app_icon_button.dart';
 import 'package:kilit_not/core/widgets/app_logo_badge.dart';
-import 'package:kilit_not/core/widgets/app_primary_button.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/widgets/app_primary_button.dart';
 
 /// Ana ekranın sabit üst çubuğu: logo, durum bilgisi, önizleme/ayarlar ve Kaydet butonu.
 class NoteAppBar extends StatelessWidget {
@@ -12,7 +13,7 @@ class NoteAppBar extends StatelessWidget {
     super.key,
     required this.statusLabel,
     required this.canSave,
-    required this.showSaveFeedback,
+    required this.isSaved,
     required this.onSave,
     required this.onOpenLockPreview,
     required this.onOpenSettings,
@@ -20,7 +21,7 @@ class NoteAppBar extends StatelessWidget {
 
   final String statusLabel;
   final bool canSave;
-  final bool showSaveFeedback;
+  final bool isSaved;
   final VoidCallback onSave;
   final VoidCallback onOpenLockPreview;
   final VoidCallback onOpenSettings;
@@ -83,7 +84,7 @@ class NoteAppBar extends StatelessWidget {
               const SizedBox(width: AppSpacing.gutterXs),
               AppPrimaryButton(
                 icon: Icons.check_rounded,
-                label: showSaveFeedback ? AppStrings.saved : AppStrings.save,
+                label: isSaved ? AppStrings.saved : AppStrings.save,
                 onPressed: canSave ? onSave : null,
               ),
             ],

@@ -10,7 +10,6 @@ void main() {
       const model = WidgetSettingsModel(
         isTransparentBackground: false,
         backgroundOpacity: 0.75,
-        isFrostedGlassEnabled: false,
         showCompletedTodos: false,
         showTimeBadge: false,
         themePreference: AppThemePreference.dark,

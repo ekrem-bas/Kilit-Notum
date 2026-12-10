@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kilit_not/core/constants/app_strings.dart';
+import 'package:kilit_not/core/constants/editor_constants.dart';
 import 'package:kilit_not/core/theme/app_theme.dart';
 import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
 import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart';
@@ -40,14 +41,12 @@ void main() {
   });
 
   Widget buildTestablePage({ThemeData? theme}) {
-    final bloc = NoteBloc(
-      getNoteUseCase,
-      saveNoteUseCase,
-      clearNoteUseCase,
-    )..add(const NoteLoaded());
-
-    return BlocProvider<NoteBloc>.value(
-      value: bloc,
+    return BlocProvider<NoteBloc>(
+      create: (_) => NoteBloc(
+        getNoteUseCase,
+        saveNoteUseCase,
+        clearNoteUseCase,
+      )..add(const NoteLoaded()),
       child: MaterialApp(
         theme: theme ?? AppTheme.light,
         home: const NoteEditorPage(),
@@ -85,7 +84,7 @@ void main() {
       await tester.ensureVisible(startTodoBtn);
       await tester.pumpAndSettle();
       await tester.tap(startTodoBtn);
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.text(AppStrings.emptyStateTitle), findsNothing);
       final bodyField = tester.widget<TextField>(
@@ -144,7 +143,7 @@ void main() {
         'Fırından ekmek al',
       );
       await tester.tap(find.byTooltip(AppStrings.increaseFont));
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.text('19px'), findsOneWidget);
 
@@ -157,6 +156,7 @@ void main() {
       expect(find.text(AppStrings.saveToastMessage), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 3));
+      expect(find.text(AppStrings.saved), findsOneWidget);
     },
   );
 
@@ -235,6 +235,83 @@ void main() {
         tester.widget<TextField>(bodyFinder).focusNode?.hasFocus,
         isFalse,
       );
+    },
+  );
+
+  testWidgets(
+    'automatically saves note after typing inactivity without showing toast',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, AppStrings.titleHint),
+        'Otomatik Kayıt',
+      );
+      await tester.pump();
+
+      verifyNever(() => saveNoteUseCase(any()));
+
+      await tester.pump(
+        EditorConstants.autoSaveDebounce + const Duration(milliseconds: 50),
+      );
+      await tester.pumpAndSettle();
+
+      verify(() => saveNoteUseCase(any())).called(1);
+
+      final toastOpacity = tester.widget<AnimatedOpacity>(
+        find.ancestor(
+          of: find.text(AppStrings.saveToastMessage),
+          matching: find.byType(AnimatedOpacity),
+        ),
+      );
+      expect(toastOpacity.opacity, 0.0);
+      expect(find.text(AppStrings.saved), findsOneWidget);
+      final saveButton = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text(AppStrings.saved),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(saveButton.onPressed, isNull);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, AppStrings.titleHint),
+        'Otomatik Kayıt 2',
+      );
+      await tester.pump();
+      expect(find.text(AppStrings.save), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'preserves cursor position in middle of multiline body when auto-save runs',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      final bodyFinder = find.widgetWithText(TextField, AppStrings.bodyHint);
+      await tester.tap(bodyFinder);
+      await tester.enterText(
+        bodyFinder,
+        'Birinci satır\nİkinci satır\nÜçüncü satır\nDördüncü satır',
+      );
+      await tester.pump();
+
+      final bodyField = tester.widget<TextField>(bodyFinder);
+      final controller = bodyField.controller!;
+      // 2. satırın ortasına imleci yerleştir.
+      const middleOffset = 20;
+      controller.selection = const TextSelection.collapsed(offset: middleOffset);
+      await tester.pump();
+
+      await tester.pump(
+        EditorConstants.autoSaveDebounce + const Duration(milliseconds: 50),
+      );
+      await tester.pumpAndSettle();
+
+      verify(() => saveNoteUseCase(any())).called(1);
+      expect(controller.selection, const TextSelection.collapsed(offset: middleOffset));
     },
   );
 

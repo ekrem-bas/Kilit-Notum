@@ -13,15 +13,6 @@
         android:src="@drawable/kilit_not_widget_fill" />
 
     <ImageView
-        android:id="@+id/widget_bg_frost"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="fitXY"
-        android:src="@drawable/kilit_not_widget_frost"
-        android:visibility="gone" />
-
-    <ImageView
         android:id="@+id/widget_bg_border"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

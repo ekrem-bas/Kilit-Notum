@@ -7,7 +7,6 @@ class WidgetSettingsModel extends WidgetSettingsEntity {
   const WidgetSettingsModel({
     super.isTransparentBackground,
     super.backgroundOpacity,
-    super.isFrostedGlassEnabled,
     super.showCompletedTodos,
     super.showTimeBadge,
     super.themePreference,
@@ -17,7 +16,6 @@ class WidgetSettingsModel extends WidgetSettingsEntity {
     return WidgetSettingsModel(
       isTransparentBackground: entity.isTransparentBackground,
       backgroundOpacity: entity.backgroundOpacity,
-      isFrostedGlassEnabled: entity.isFrostedGlassEnabled,
       showCompletedTodos: entity.showCompletedTodos,
       showTimeBadge: entity.showTimeBadge,
       themePreference: entity.themePreference,
@@ -42,9 +40,6 @@ class WidgetSettingsModel extends WidgetSettingsEntity {
           ? json['isTransparentBackground'] as bool
           : defaults.isTransparentBackground,
       backgroundOpacity: parsedOpacity,
-      isFrostedGlassEnabled: json['isFrostedGlassEnabled'] is bool
-          ? json['isFrostedGlassEnabled'] as bool
-          : defaults.isFrostedGlassEnabled,
       showCompletedTodos: json['showCompletedTodos'] is bool
           ? json['showCompletedTodos'] as bool
           : defaults.showCompletedTodos,
@@ -60,7 +55,6 @@ class WidgetSettingsModel extends WidgetSettingsEntity {
   Map<String, dynamic> toJson() => {
         'isTransparentBackground': isTransparentBackground,
         'backgroundOpacity': backgroundOpacity,
-        'isFrostedGlassEnabled': isFrostedGlassEnabled,
         'showCompletedTodos': showCompletedTodos,
         'showTimeBadge': showTimeBadge,
         'themePreference': themePreference.storageKey,

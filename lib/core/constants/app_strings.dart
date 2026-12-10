@@ -11,8 +11,8 @@ abstract final class AppStrings {
   // Not Editörü / AppBar
   static const String save = 'Kaydet';
   static const String saved = 'Kaydedildi';
-  static const String statusEmpty = 'Henüz not eklenmedi';
-  static const String statusLive = 'Kilit ekranında yayında';
+  static const String statusEmpty = 'Henüz not kaydedilmedi';
+  static const String statusLive = 'Not güncelleniyor...';
   static const String statusJustUpdated = 'Az önce güncellendi';
   static const String saveToastMessage = "Kilit ekranı widget'ına kaydedildi";
   static const String titleHint = 'Başlık ekle...';
@@ -53,11 +53,6 @@ abstract final class AppStrings {
   static const String transparentBackgroundSubtitle =
       'Widget kilit ekranı duvar kağıdıyla bütünleşir';
   static const String backgroundOpacityLabel = 'Arka Plan Opaklığı';
-  static const String frostedGlassTitle = 'Buzlu Cam Efekti';
-  static const String frostedGlassSubtitle =
-      'Arka planı hafifçe bulanıklaştırır';
-  static const String frostedGlassDisabledTooltip =
-      'Buzlu cam efekti yalnızca şeffaf arka plan etkinleştirildiğinde kullanılabilir';
   static const String contentPreferencesTitle = 'İçerik Tercihleri';
   static const String showCompletedTodosTitle = 'Tamamlanan Maddeleri Göster';
   static const String showCompletedTodosSubtitle =

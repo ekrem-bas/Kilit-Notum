@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:kilit_not/core/constants/app_strings.dart';
 import 'package:kilit_not/core/theme/app_motion.dart';
 import 'package:kilit_not/core/theme/app_radii.dart';
@@ -189,16 +187,6 @@ class LockNoteWidgetCard extends StatelessWidget {
         ],
       ),
     );
-
-    if (isTransparent && settings.isFrostedGlassEnabled) {
-      return ClipRRect(
-        borderRadius: AppRadii.borderXl,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: cardContent,
-        ),
-      );
-    }
 
     return ClipRRect(
       borderRadius: AppRadii.borderXl,

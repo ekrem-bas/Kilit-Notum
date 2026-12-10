@@ -7,7 +7,6 @@ class WidgetSettingsEntity extends Equatable {
   const WidgetSettingsEntity({
     this.isTransparentBackground = true,
     this.backgroundOpacity = EditorConstants.defaultWidgetOpacity,
-    this.isFrostedGlassEnabled = true,
     this.showCompletedTodos = true,
     this.showTimeBadge = true,
     this.themePreference = AppThemePreference.system,
@@ -17,7 +16,6 @@ class WidgetSettingsEntity extends Equatable {
 
   final bool isTransparentBackground;
   final double backgroundOpacity;
-  final bool isFrostedGlassEnabled;
   final bool showCompletedTodos;
   final bool showTimeBadge;
   final AppThemePreference themePreference;
@@ -25,7 +23,6 @@ class WidgetSettingsEntity extends Equatable {
   WidgetSettingsEntity copyWith({
     bool? isTransparentBackground,
     double? backgroundOpacity,
-    bool? isFrostedGlassEnabled,
     bool? showCompletedTodos,
     bool? showTimeBadge,
     AppThemePreference? themePreference,
@@ -38,8 +35,6 @@ class WidgetSettingsEntity extends Equatable {
       isTransparentBackground:
           isTransparentBackground ?? this.isTransparentBackground,
       backgroundOpacity: nextOpacity,
-      isFrostedGlassEnabled:
-          isFrostedGlassEnabled ?? this.isFrostedGlassEnabled,
       showCompletedTodos: showCompletedTodos ?? this.showCompletedTodos,
       showTimeBadge: showTimeBadge ?? this.showTimeBadge,
       themePreference: themePreference ?? this.themePreference,
@@ -50,7 +45,6 @@ class WidgetSettingsEntity extends Equatable {
   Map<String, dynamic> toSyncPayload() => {
         'isTransparentBackground': isTransparentBackground,
         'backgroundOpacity': backgroundOpacity,
-        'isFrostedGlassEnabled': isFrostedGlassEnabled,
         'showCompletedTodos': showCompletedTodos,
         'showTimeBadge': showTimeBadge,
         'themePreference': themePreference.storageKey,
@@ -60,7 +54,6 @@ class WidgetSettingsEntity extends Equatable {
   List<Object?> get props => [
         isTransparentBackground,
         backgroundOpacity,
-        isFrostedGlassEnabled,
         showCompletedTodos,
         showTimeBadge,
         themePreference,

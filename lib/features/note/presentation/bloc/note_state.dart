@@ -25,6 +25,8 @@ class NoteState extends Equatable {
 
   bool get canSave => hasUnsavedChanges && status != NoteStatus.saving;
 
+  bool get isSaved => !hasUnsavedChanges && !savedNote.isEmpty;
+
   bool get isEmptyNote => note.isEmpty;
 
   String get statusLabel {
@@ -54,11 +56,11 @@ class NoteState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        note,
-        savedNote,
-        showSaveFeedback,
-        isJustUpdated,
-        errorMessage,
-      ];
+    status,
+    note,
+    savedNote,
+    showSaveFeedback,
+    isJustUpdated,
+    errorMessage,
+  ];
 }

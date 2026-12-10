@@ -114,6 +114,10 @@ final class NoteSaved extends NoteEvent {
   const NoteSaved();
 }
 
+final class NoteAutoSaved extends NoteEvent {
+  const NoteAutoSaved();
+}
+
 final class NoteSaveFeedbackDismissed extends NoteEvent {
   const NoteSaveFeedbackDismissed();
 }
