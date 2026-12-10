@@ -1,30 +1,47 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:kilit_not/core/constants/app_strings.dart';
+import 'package:kilit_not/core/theme/app_colors.dart';
+import 'package:kilit_not/core/theme/app_theme.dart';
+import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_not/core/widgets/app_primary_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:kilit_not/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('AppTheme.light and AppTheme.dark provide KilitNotThemeExtension', () {
+    final lightExt = AppTheme.light.extension<KilitNotThemeExtension>();
+    final darkExt = AppTheme.dark.extension<KilitNotThemeExtension>();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(lightExt, isNotNull);
+    expect(darkExt, isNotNull);
+    expect(lightExt!.inkTerracotta, AppColors.inkTerracotta);
+    expect(darkExt!.inkTerracotta, AppColors.inkTerracottaDark);
+    expect(AppTheme.light.colorScheme.surface, const Color(0xFFFDF9F3));
+    expect(AppTheme.dark.colorScheme.surface, const Color(0xFF141310));
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('AppPrimaryButton renders label and handles tap', (tester) async {
+    var tapped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: AppPrimaryButton(
+            label: AppStrings.save,
+            icon: Icons.check,
+            onPressed: () => tapped = true,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text(AppStrings.save), findsOneWidget);
+    await tester.tap(find.text(AppStrings.save));
+    expect(tapped, isTrue);
   });
 }

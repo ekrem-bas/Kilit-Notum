@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# AI files
+DEVELOPMENT_LOG.md
+PROJECT_ROADMAP.md
