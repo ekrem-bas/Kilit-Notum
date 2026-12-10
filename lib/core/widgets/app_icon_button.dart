@@ -41,6 +41,7 @@ class AppIconButton extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          canRequestFocus: false,
           onTap: onPressed,
           borderRadius: AppRadii.borderMd,
           child: AnimatedContainer(

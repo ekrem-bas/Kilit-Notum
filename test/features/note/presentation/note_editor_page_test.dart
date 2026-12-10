@@ -1,0 +1,141 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:kilit_not/core/constants/app_strings.dart';
+import 'package:kilit_not/core/theme/app_theme.dart';
+import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart';
+import 'package:kilit_not/features/note/domain/usecases/get_note_usecase.dart';
+import 'package:kilit_not/features/note/domain/usecases/save_note_usecase.dart';
+import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
+import 'package:kilit_not/features/note/presentation/pages/note_editor_page.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockGetNoteUseCase extends Mock implements GetNoteUseCase {}
+
+class _MockSaveNoteUseCase extends Mock implements SaveNoteUseCase {}
+
+class _MockClearNoteUseCase extends Mock implements ClearNoteUseCase {}
+
+void main() {
+  late _MockGetNoteUseCase getNoteUseCase;
+  late _MockSaveNoteUseCase saveNoteUseCase;
+  late _MockClearNoteUseCase clearNoteUseCase;
+
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    registerFallbackValue(NoteEntity.empty);
+  });
+
+  setUp(() {
+    getNoteUseCase = _MockGetNoteUseCase();
+    saveNoteUseCase = _MockSaveNoteUseCase();
+    clearNoteUseCase = _MockClearNoteUseCase();
+
+    when(() => getNoteUseCase()).thenAnswer((_) async => NoteEntity.empty);
+    when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
+    when(() => clearNoteUseCase()).thenAnswer((_) async {});
+  });
+
+  Widget buildTestablePage({ThemeData? theme}) {
+    final bloc = NoteBloc(
+      getNoteUseCase,
+      saveNoteUseCase,
+      clearNoteUseCase,
+    )..add(const NoteLoaded());
+
+    return BlocProvider<NoteBloc>.value(
+      value: bloc,
+      child: MaterialApp(
+        theme: theme ?? AppTheme.light,
+        home: const NoteEditorPage(),
+      ),
+    );
+  }
+
+  testWidgets(
+    'renders empty state with 17px badge and disabled save button initially',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.emptyStateTitle), findsOneWidget);
+      expect(find.text(AppStrings.startWithTodo), findsOneWidget);
+      expect(find.text('17px'), findsOneWidget);
+
+      final saveButton = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text(AppStrings.save),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(saveButton.onPressed, isNull);
+    },
+  );
+
+  testWidgets(
+    'tapping Start With To-Do adds todo row, hides empty card, and enables Save',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      final startTodoBtn = find.text(AppStrings.startWithTodo);
+      await tester.ensureVisible(startTodoBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(startTodoBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.emptyStateTitle), findsNothing);
+      expect(find.text(AppStrings.newTodoPlaceholder), findsOneWidget);
+
+      final saveButton = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text(AppStrings.save),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(saveButton.onPressed, isNotNull);
+    },
+  );
+
+  testWidgets(
+    'edits title/body, increases font size, and saves with feedback toast',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, AppStrings.titleHint),
+        'Akşam Planı',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, AppStrings.bodyHint),
+        'Fırından ekmek al',
+      );
+      await tester.tap(find.byTooltip(AppStrings.increaseFont));
+      await tester.pumpAndSettle();
+
+      expect(find.text('19px'), findsOneWidget);
+
+      await tester.tap(find.text(AppStrings.save));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      verify(() => saveNoteUseCase(any())).called(1);
+      expect(find.text(AppStrings.saved), findsOneWidget);
+      expect(find.text(AppStrings.saveToastMessage), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 3));
+    },
+  );
+
+  testWidgets('renders cleanly in dark theme without overflow', (tester) async {
+    await tester.pumpWidget(buildTestablePage(theme: AppTheme.dark));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.appName), findsOneWidget);
+    expect(find.text(AppStrings.emptyStateTitle), findsOneWidget);
+  });
+}

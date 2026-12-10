@@ -4,6 +4,7 @@ import 'package:kilit_not/core/constants/app_strings.dart';
 import 'package:kilit_not/core/router/app_routes.dart';
 import 'package:kilit_not/core/theme/app_spacing.dart';
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_not/features/note/presentation/pages/note_editor_page.dart';
 import 'package:kilit_not/features/splash/presentation/pages/splash_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,10 +22,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.home,
         name: AppRoutes.home,
-        builder: (context, state) => const _PhasePlaceholderPage(
-          title: AppStrings.appName,
-          subtitle: AppStrings.statusEmpty,
-        ),
+        builder: (context, state) => const NoteEditorPage(),
       ),
       GoRoute(
         path: AppRoutes.widgetSettings,
