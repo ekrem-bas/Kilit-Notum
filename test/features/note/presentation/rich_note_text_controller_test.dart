@@ -1,0 +1,156 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_not/features/note/presentation/controllers/rich_note_text_controller.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  group('RichNoteTextController', () {
+    test('loadFromSegments and toSegments round-trip and merge adjacent runs', () {
+      final controller = RichNoteTextController();
+      controller.loadFromSegments(const [
+        StyledSegmentEntity(text: 'Merhaba ', style: SegmentStyle(isBold: true)),
+        StyledSegmentEntity(text: 'Dünya', style: SegmentStyle(isBold: true)),
+        StyledSegmentEntity(text: '!', style: SegmentStyle.plain),
+      ]);
+
+      expect(controller.text, 'Merhaba Dünya!');
+      expect(controller.toSegments(), const [
+        StyledSegmentEntity(
+          text: 'Merhaba Dünya',
+          style: SegmentStyle(isBold: true),
+        ),
+        StyledSegmentEntity(text: '!', style: SegmentStyle.plain),
+      ]);
+    });
+
+    test('toggles bold/italic/underline/strikethrough on selected range', () {
+      var changedCount = 0;
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: 'Selam KilitNot')],
+        onDocumentChanged: () => changedCount++,
+      );
+
+      controller.selection = const TextSelection(baseOffset: 0, extentOffset: 5);
+      controller.toggleBold();
+      controller.toggleItalic();
+      controller.toggleUnderline();
+      controller.toggleStrikethrough();
+
+      expect(changedCount, 4);
+      expect(controller.toSegments(), const [
+        StyledSegmentEntity(
+          text: 'Selam',
+          style: SegmentStyle(
+            isBold: true,
+            isItalic: true,
+            isUnderline: true,
+            isStrikethrough: true,
+          ),
+        ),
+        StyledSegmentEntity(text: ' KilitNot'),
+      ]);
+
+      controller.toggleBold();
+      expect(controller.toSegments().first.style.isBold, isFalse);
+    });
+
+    test('applies pending active style when typing at collapsed cursor', () {
+      final controller = RichNoteTextController();
+      controller.toggleBold();
+      controller.setInkColor(NoteInkColor.terracotta);
+
+      controller.value = const TextEditingValue(
+        text: 'Not',
+        selection: TextSelection.collapsed(offset: 3),
+      );
+
+      expect(controller.toSegments(), const [
+        StyledSegmentEntity(
+          text: 'Not',
+          style: SegmentStyle(
+            isBold: true,
+            inkColor: NoteInkColor.terracotta,
+          ),
+        ),
+      ]);
+    });
+
+    test('toggles highlight color off when same highlight is selected again', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: 'Ekmek')],
+      );
+      controller.selection = const TextSelection(baseOffset: 0, extentOffset: 5);
+
+      controller.setHighlightColor(NoteHighlightColor.amber);
+      expect(
+        controller.toSegments().first.style.highlightColor,
+        NoteHighlightColor.amber,
+      );
+
+      controller.setHighlightColor(NoteHighlightColor.amber);
+      expect(
+        controller.toSegments().first.style.highlightColor,
+        NoteHighlightColor.none,
+      );
+    });
+
+    test('preserves surrounding styles when editing middle characters', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [
+          StyledSegmentEntity(text: 'AB', style: SegmentStyle(isBold: true)),
+          StyledSegmentEntity(
+            text: 'CD',
+            style: SegmentStyle(inkColor: NoteInkColor.forest),
+          ),
+        ],
+      );
+
+      controller.value = const TextEditingValue(
+        text: 'AXBCD',
+        selection: TextSelection.collapsed(offset: 2),
+      );
+
+      expect(controller.toSegments(), const [
+        StyledSegmentEntity(text: 'AXB', style: SegmentStyle(isBold: true)),
+        StyledSegmentEntity(
+          text: 'CD',
+          style: SegmentStyle(inkColor: NoteInkColor.forest),
+        ),
+      ]);
+    });
+
+    test('clearFormatting resets styles on selection', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [
+          StyledSegmentEntity(
+            text: 'Önemli',
+            style: SegmentStyle(
+              isBold: true,
+              inkColor: NoteInkColor.ocean,
+              highlightColor: NoteHighlightColor.mint,
+            ),
+          ),
+        ],
+      );
+      controller.selection = const TextSelection(baseOffset: 0, extentOffset: 6);
+      controller.clearFormatting();
+
+      expect(controller.toSegments(), const [
+        StyledSegmentEntity(text: 'Önemli', style: SegmentStyle.plain),
+      ]);
+    });
+
+    test('toggleBulletOnCurrentLine adds and removes bullet prefix', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: 'İlk satır\nİkinci')],
+      );
+      controller.selection = const TextSelection.collapsed(offset: 13);
+
+      controller.toggleBulletOnCurrentLine();
+      expect(controller.text, 'İlk satır\n• İkinci');
+
+      controller.toggleBulletOnCurrentLine();
+      expect(controller.text, 'İlk satır\nİkinci');
+    });
+  });
+}

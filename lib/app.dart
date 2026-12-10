@@ -4,6 +4,8 @@ import 'package:kilit_not/core/constants/app_strings.dart';
 import 'package:kilit_not/core/di/injection.dart';
 import 'package:kilit_not/core/router/app_router.dart';
 import 'package:kilit_not/core/theme/app_theme.dart';
+import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
 import 'package:kilit_not/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:kilit_not/features/settings/presentation/bloc/settings_event.dart';
 import 'package:kilit_not/features/settings/presentation/bloc/settings_state.dart';
@@ -14,10 +16,12 @@ class KilitNotApp extends StatelessWidget {
   const KilitNotApp({
     super.key,
     this.settingsBloc,
+    this.noteBloc,
     this.router,
   });
 
   final SettingsBloc? settingsBloc;
+  final NoteBloc? noteBloc;
   final GoRouter? router;
 
   @override
@@ -31,6 +35,12 @@ class KilitNotApp extends StatelessWidget {
         else
           BlocProvider<SettingsBloc>(
             create: (_) => getIt<SettingsBloc>()..add(const SettingsLoaded()),
+          ),
+        if (noteBloc != null)
+          BlocProvider<NoteBloc>.value(value: noteBloc!)
+        else
+          BlocProvider<NoteBloc>(
+            create: (_) => getIt<NoteBloc>()..add(const NoteLoaded()),
           ),
       ],
       child: BlocBuilder<SettingsBloc, SettingsState>(

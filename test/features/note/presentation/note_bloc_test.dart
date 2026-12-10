@@ -1,0 +1,166 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kilit_not/core/constants/editor_constants.dart';
+import 'package:kilit_not/features/note/domain/entities/note_entity.dart';
+import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
+import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart';
+import 'package:kilit_not/features/note/domain/usecases/get_note_usecase.dart';
+import 'package:kilit_not/features/note/domain/usecases/save_note_usecase.dart';
+import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart';
+import 'package:kilit_not/features/note/presentation/bloc/note_event.dart';
+import 'package:kilit_not/features/note/presentation/bloc/note_state.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockGetNoteUseCase extends Mock implements GetNoteUseCase {}
+
+class _MockSaveNoteUseCase extends Mock implements SaveNoteUseCase {}
+
+class _MockClearNoteUseCase extends Mock implements ClearNoteUseCase {}
+
+void main() {
+  late _MockGetNoteUseCase getNoteUseCase;
+  late _MockSaveNoteUseCase saveNoteUseCase;
+  late _MockClearNoteUseCase clearNoteUseCase;
+
+  setUpAll(() {
+    registerFallbackValue(NoteEntity.empty);
+  });
+
+  setUp(() {
+    getNoteUseCase = _MockGetNoteUseCase();
+    saveNoteUseCase = _MockSaveNoteUseCase();
+    clearNoteUseCase = _MockClearNoteUseCase();
+    when(() => saveNoteUseCase(any())).thenAnswer((_) async {});
+    when(() => clearNoteUseCase()).thenAnswer((_) async {});
+  });
+
+  NoteBloc buildBloc() => NoteBloc(
+        getNoteUseCase,
+        saveNoteUseCase,
+        clearNoteUseCase,
+      );
+
+  group('NoteBloc', () {
+    const sampleNote = NoteEntity(
+      title: 'Akşam Planı',
+      segments: [StyledSegmentEntity(text: 'Eczaneye uğra')],
+      fontSize: 17,
+    );
+
+    blocTest<NoteBloc, NoteState>(
+      'emits [loading, loaded] on NoteLoaded',
+      build: () {
+        when(() => getNoteUseCase()).thenAnswer((_) async => sampleNote);
+        return buildBloc();
+      },
+      act: (bloc) => bloc.add(const NoteLoaded()),
+      expect: () => const [
+        NoteState(status: NoteStatus.loading),
+        NoteState(
+          status: NoteStatus.loaded,
+          note: sampleNote,
+          savedNote: sampleNote,
+        ),
+      ],
+    );
+
+    blocTest<NoteBloc, NoteState>(
+      'tracks unsaved changes on title, alignment, fontSize, and reminder edits',
+      build: buildBloc,
+      act: (bloc) {
+        bloc
+          ..add(const NoteTitleChanged('Yeni Başlık'))
+          ..add(const NoteAlignmentChanged(NoteTextAlignment.center))
+          ..add(const NoteFontSizeIncreased())
+          ..add(const NoteFontSizeIncreased())
+          ..add(const NoteFontSizeDecreased())
+          ..add(const NoteReminderTimeChanged('19:30'));
+      },
+      verify: (bloc) {
+        expect(bloc.state.note.title, 'Yeni Başlık');
+        expect(bloc.state.note.alignment, NoteTextAlignment.center);
+        expect(
+          bloc.state.note.fontSize,
+          EditorConstants.defaultFontSize + EditorConstants.fontSizeStep,
+        );
+        expect(bloc.state.note.reminderTime, '19:30');
+        expect(bloc.state.hasUnsavedChanges, isTrue);
+      },
+    );
+
+    blocTest<NoteBloc, NoteState>(
+      'adds, toggles, updates, and highlights todo items',
+      build: buildBloc,
+      act: (bloc) async {
+        bloc.add(const NoteTodoAdded(text: 'Ekmek al'));
+        await Future<void>.delayed(Duration.zero);
+        final id = bloc.state.note.todos.first.id;
+        bloc
+          ..add(NoteTodoToggled(id))
+          ..add(NoteTodoTextChanged(todoId: id, text: 'Tam buğday ekmek'))
+          ..add(
+            NoteTodoHighlightChanged(
+              todoId: id,
+              highlightColor: NoteHighlightColor.amber,
+            ),
+          );
+      },
+      verify: (bloc) {
+        expect(bloc.state.note.todos, hasLength(1));
+        final todo = bloc.state.note.todos.first;
+        expect(todo.text, 'Tam buğday ekmek');
+        expect(todo.isCompleted, isTrue);
+        expect(todo.highlightColor, NoteHighlightColor.amber);
+      },
+    );
+
+    blocTest<NoteBloc, NoteState>(
+      'deletes todo item by id',
+      build: buildBloc,
+      act: (bloc) async {
+        bloc.add(const NoteTodoAdded(text: 'Silinecek madde'));
+        await Future<void>.delayed(Duration.zero);
+        final id = bloc.state.note.todos.first.id;
+        bloc.add(NoteTodoDeleted(id));
+      },
+      verify: (bloc) {
+        expect(bloc.state.note.todos, isEmpty);
+      },
+    );
+
+    blocTest<NoteBloc, NoteState>(
+      'persists note on NoteSaved and resets showSaveFeedback on dismissal',
+      build: buildBloc,
+      act: (bloc) {
+        bloc
+          ..add(const NoteTitleChanged('Kayıtlı Not'))
+          ..add(const NoteSaved())
+          ..add(const NoteSaveFeedbackDismissed());
+      },
+      verify: (bloc) {
+        expect(bloc.state.hasUnsavedChanges, isFalse);
+        expect(bloc.state.savedNote.title, 'Kayıtlı Not');
+        expect(bloc.state.isJustUpdated, isTrue);
+        expect(bloc.state.showSaveFeedback, isFalse);
+        verify(() => saveNoteUseCase(any())).called(1);
+      },
+    );
+
+    blocTest<NoteBloc, NoteState>(
+      'clears note and resets state on NoteCleared',
+      build: buildBloc,
+      act: (bloc) {
+        bloc
+          ..add(const NoteTitleChanged('Silinecek'))
+          ..add(const NoteCleared());
+      },
+      verify: (bloc) {
+        expect(bloc.state.note, NoteEntity.empty);
+        expect(bloc.state.savedNote, NoteEntity.empty);
+        expect(bloc.state.hasUnsavedChanges, isFalse);
+        verify(() => clearNoteUseCase()).called(1);
+      },
+    );
+  });
+}

@@ -15,6 +15,20 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:kilit_not/core/di/register_module.dart' as _i975;
 import 'package:kilit_not/core/router/app_router.dart' as _i870;
 import 'package:kilit_not/core/services/lock_widget_sync_service.dart' as _i759;
+import 'package:kilit_not/features/note/data/datasources/note_local_datasource.dart'
+    as _i342;
+import 'package:kilit_not/features/note/data/repositories/note_repository_impl.dart'
+    as _i695;
+import 'package:kilit_not/features/note/domain/repositories/note_repository.dart'
+    as _i228;
+import 'package:kilit_not/features/note/domain/usecases/clear_note_usecase.dart'
+    as _i766;
+import 'package:kilit_not/features/note/domain/usecases/get_note_usecase.dart'
+    as _i182;
+import 'package:kilit_not/features/note/domain/usecases/save_note_usecase.dart'
+    as _i473;
+import 'package:kilit_not/features/note/presentation/bloc/note_bloc.dart'
+    as _i578;
 import 'package:kilit_not/features/settings/data/datasources/settings_local_datasource.dart'
     as _i224;
 import 'package:kilit_not/features/settings/data/repositories/settings_repository_impl.dart'
@@ -45,8 +59,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i224.SettingsLocalDataSource>(
       () => _i224.SettingsLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i342.NoteLocalDataSource>(
+      () => _i342.NoteLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i228.NoteRepository>(
+      () => _i695.NoteRepositoryImpl(gh<_i342.NoteLocalDataSource>()),
+    );
     gh.lazySingleton<_i759.LockWidgetSyncService>(
       () => _i759.NoOpLockWidgetSyncService(),
+    );
+    gh.lazySingleton<_i182.GetNoteUseCase>(
+      () => _i182.GetNoteUseCase(gh<_i228.NoteRepository>()),
     );
     gh.lazySingleton<_i697.SettingsRepository>(
       () => _i714.SettingsRepositoryImpl(gh<_i224.SettingsLocalDataSource>()),
@@ -57,6 +80,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i759.LockWidgetSyncService>(),
       ),
     );
+    gh.lazySingleton<_i766.ClearNoteUseCase>(
+      () => _i766.ClearNoteUseCase(
+        gh<_i228.NoteRepository>(),
+        gh<_i759.LockWidgetSyncService>(),
+      ),
+    );
+    gh.lazySingleton<_i473.SaveNoteUseCase>(
+      () => _i473.SaveNoteUseCase(
+        gh<_i228.NoteRepository>(),
+        gh<_i759.LockWidgetSyncService>(),
+      ),
+    );
     gh.lazySingleton<_i348.GetSettingsUseCase>(
       () => _i348.GetSettingsUseCase(gh<_i697.SettingsRepository>()),
     );
@@ -64,6 +99,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i723.SettingsBloc(
         gh<_i348.GetSettingsUseCase>(),
         gh<_i51.SaveSettingsUseCase>(),
+      ),
+    );
+    gh.factory<_i578.NoteBloc>(
+      () => _i578.NoteBloc(
+        gh<_i182.GetNoteUseCase>(),
+        gh<_i473.SaveNoteUseCase>(),
+        gh<_i766.ClearNoteUseCase>(),
       ),
     );
     return this;
