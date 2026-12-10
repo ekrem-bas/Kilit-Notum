@@ -152,5 +152,69 @@ void main() {
       controller.toggleBulletOnCurrentLine();
       expect(controller.text, 'İlk satır\nİkinci');
     });
+
+    test('toggleCheckboxOnCurrentLine inserts at cursor line and toggles off', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [
+          StyledSegmentEntity(text: 'İlk satır\nİkinci satır\nÜçüncü'),
+        ],
+      );
+      controller.selection = const TextSelection.collapsed(offset: 13);
+
+      controller.toggleCheckboxOnCurrentLine();
+      expect(controller.text, 'İlk satır\n☐ İkinci satır\nÜçüncü');
+      expect(controller.selection.baseOffset, 15);
+
+      controller.toggleCheckboxOnCurrentLine();
+      expect(controller.text, 'İlk satır\nİkinci satır\nÜçüncü');
+    });
+
+    test('pressing Enter on non-empty checkbox line inserts new checkbox below', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: '☐ Ekmek al')],
+      );
+      controller.selection = const TextSelection.collapsed(offset: 10);
+
+      controller.value = const TextEditingValue(
+        text: '☐ Ekmek al\n',
+        selection: TextSelection.collapsed(offset: 11),
+      );
+
+      expect(controller.text, '☐ Ekmek al\n☐ ');
+      expect(controller.selection.baseOffset, 13);
+    });
+
+    test('pressing Enter on empty checkbox line removes checkbox cleanly', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: '☐ Ekmek al\n☐ ')],
+      );
+      controller.selection = const TextSelection.collapsed(offset: 13);
+
+      controller.value = const TextEditingValue(
+        text: '☐ Ekmek al\n☐ \n',
+        selection: TextSelection.collapsed(offset: 14),
+      );
+
+      expect(controller.text, '☐ Ekmek al\n');
+      expect(controller.selection.baseOffset, 11);
+    });
+
+    test('toggleCheckboxCheckedAtCursorTap toggles checkbox only on box tap', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: '☐ Ekmek al')],
+      );
+
+      controller.selection = const TextSelection.collapsed(offset: 5);
+      expect(controller.toggleCheckboxCheckedAtCursorTap(), isFalse);
+      expect(controller.text, '☐ Ekmek al');
+
+      controller.selection = const TextSelection.collapsed(offset: 1);
+      expect(controller.toggleCheckboxCheckedAtCursorTap(), isTrue);
+      expect(controller.text, '☑ Ekmek al');
+
+      controller.selection = const TextSelection.collapsed(offset: 0);
+      expect(controller.toggleCheckboxCheckedAtCursorTap(), isTrue);
+      expect(controller.text, '☐ Ekmek al');
+    });
   });
 }

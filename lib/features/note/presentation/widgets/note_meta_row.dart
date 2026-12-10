@@ -3,24 +3,29 @@ import 'package:kilit_not/core/theme/app_radii.dart';
 import 'package:kilit_not/core/theme/app_spacing.dart';
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
 import 'package:kilit_not/core/utils/turkish_date_formatter.dart';
+import 'package:kilit_not/core/widgets/app_icon_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Editör üst bilgi satırı: güncel Türkçe tarih, opsiyonel saat seçici ve font boyutu rozeti.
+/// Editör üst bilgi satırı: güncel Türkçe tarih, opsiyonel saat seçici, font boyutu ve temizle.
 class NoteMetaRow extends StatelessWidget {
   const NoteMetaRow({
     super.key,
     required this.date,
     required this.fontSize,
     required this.reminderTime,
+    required this.canClear,
     required this.onPickReminderTime,
     required this.onClearReminderTime,
+    required this.onClearNote,
   });
 
   final DateTime date;
   final double fontSize;
   final String? reminderTime;
+  final bool canClear;
   final VoidCallback onPickReminderTime;
   final VoidCallback onClearReminderTime;
+  final VoidCallback onClearNote;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +106,17 @@ class NoteMetaRow extends StatelessWidget {
             style: context.kilitTheme.monoSmall,
           ),
         ),
+        if (canClear) ...[
+          const SizedBox(width: AppSpacing.gutterXs),
+          AppIconButton(
+            icon: Icons.delete_outline_rounded,
+            tooltip: AppStrings.clearNote,
+            iconSize: 18,
+            size: 28,
+            iconColor: colorScheme.error,
+            onPressed: onClearNote,
+          ),
+        ],
       ],
     );
   }

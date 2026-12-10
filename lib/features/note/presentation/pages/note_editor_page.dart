@@ -25,6 +25,7 @@ class NoteEditorPage extends StatefulWidget {
 class _NoteEditorPageState extends State<NoteEditorPage> {
   late final TextEditingController _titleController;
   late final RichNoteTextController _bodyController;
+  late final FocusNode _bodyFocusNode;
 
   @override
   void initState() {
@@ -35,6 +36,12 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
       initialSegments: initialNote.segments,
       onDocumentChanged: _onBodyDocumentChanged,
     );
+    _bodyFocusNode = FocusNode();
+  }
+
+  void _handleInsertInlineCheckbox() {
+    _bodyController.toggleCheckboxOnCurrentLine();
+    _bodyFocusNode.requestFocus();
   }
 
   void _onBodyDocumentChanged() {
@@ -85,6 +92,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
   void dispose() {
     _titleController.dispose();
     _bodyController.dispose();
+    _bodyFocusNode.dispose();
     super.dispose();
   }
 
@@ -96,6 +104,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             previous.status != current.status &&
             current.status == NoteStatus.loaded;
         final wasCleared =
+            previous.note != current.note &&
             current.note.isEmpty &&
             (_titleController.text.isNotEmpty ||
                 _bodyController.text.isNotEmpty);
@@ -136,6 +145,8 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                             date: note.updatedAt ?? DateTime.now(),
                             fontSize: note.fontSize,
                             reminderTime: note.reminderTime,
+                            canClear:
+                                !state.isEmptyNote || !state.savedNote.isEmpty,
                             onPickReminderTime: () => _pickReminderTime(
                               context,
                               note.reminderTime,
@@ -143,19 +154,23 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                             onClearReminderTime: () => noteBloc.add(
                               const NoteReminderTimeChanged(null),
                             ),
+                            onClearNote: () =>
+                                noteBloc.add(const NoteCleared()),
                           ),
                           const SizedBox(height: AppSpacing.gutterLg),
                           NoteEditorBody(
                             titleController: _titleController,
                             bodyController: _bodyController,
+                            bodyFocusNode: _bodyFocusNode,
                             fontSize: note.fontSize,
                             alignment: note.alignment,
                             todos: note.todos,
                             isEmptyNote: state.isEmptyNote,
                             onTitleChanged: (value) =>
                                 noteBloc.add(NoteTitleChanged(value)),
-                            onStartWithTodo: () =>
-                                noteBloc.add(const NoteTodoAdded()),
+                            onBodyTap:
+                                _bodyController.toggleCheckboxCheckedAtCursorTap,
+                            onStartWithTodo: _handleInsertInlineCheckbox,
                             onTodoToggled: (id) =>
                                 noteBloc.add(NoteTodoToggled(id)),
                             onTodoTextChanged: (id, text) => noteBloc.add(
@@ -195,7 +210,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                     onToggleItalic: _bodyController.toggleItalic,
                     onToggleUnderline: _bodyController.toggleUnderline,
                     onToggleStrikethrough: _bodyController.toggleStrikethrough,
-                    onAddTodo: () => noteBloc.add(const NoteTodoAdded()),
+                    onAddTodo: _handleInsertInlineCheckbox,
                     onToggleBullet: _bodyController.toggleBulletOnCurrentLine,
                     onSelectInk: _bodyController.setInkColor,
                     onSelectHighlight: _bodyController.setHighlightColor,

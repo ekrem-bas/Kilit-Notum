@@ -1,9 +1,11 @@
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
 import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
 import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
+import 'package:kilit_not/features/note/presentation/controllers/rich_note_text_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Biçimlendirilmiş segment listesini kilit ekranı widget kartı içinde render eder.
+/// Satır içi checkbox (`☐ ` / `☑ `) satırlarını da tema ve tamamlanma tercihine göre işler.
 class LockStyledNoteText extends StatelessWidget {
   const LockStyledNoteText({
     super.key,
@@ -12,6 +14,7 @@ class LockStyledNoteText extends StatelessWidget {
     required this.fontSize,
     required this.baseColor,
     required this.onGlass,
+    this.showCompletedTodos = true,
     this.maxLines,
   });
 
@@ -20,6 +23,7 @@ class LockStyledNoteText extends StatelessWidget {
   final double fontSize;
   final Color baseColor;
   final bool onGlass;
+  final bool showCompletedTodos;
   final int? maxLines;
 
   @override
@@ -33,6 +37,69 @@ class LockStyledNoteText extends StatelessWidget {
 
     final palette =
         onGlass ? KilitNotThemeExtension.dark : context.kilitTheme;
+    final colorScheme = context.colorScheme;
+
+    final lines = _splitSegmentsIntoLines(segments);
+    final spans = <InlineSpan>[];
+    var addedLine = false;
+
+    for (final line in lines) {
+      final lineText = line.map((s) => s.text).join();
+      final isCheckedLine =
+          lineText.startsWith(RichNoteTextController.checkedBoxPrefix);
+      final isUncheckedLine =
+          lineText.startsWith(RichNoteTextController.uncheckedBoxPrefix);
+
+      if (isCheckedLine && !showCompletedTodos) {
+        continue;
+      }
+
+      if (addedLine) {
+        spans.add(const TextSpan(text: '\n'));
+      }
+      addedLine = true;
+
+      if (!isCheckedLine && !isUncheckedLine) {
+        for (final seg in line) {
+          spans.add(
+            TextSpan(
+              text: seg.text,
+              style: _mapStyle(baseStyle, seg.style, palette),
+            ),
+          );
+        }
+        continue;
+      }
+
+      // Checkbox glifini (ilk karakter) özel renkle, geri kalanını durumuna göre çiz.
+      spans.add(
+        TextSpan(
+          text: lineText.substring(0, 1),
+          style: baseStyle.copyWith(
+            color: isCheckedLine
+                ? (onGlass ? palette.inkForest : colorScheme.secondary)
+                : baseColor.withValues(alpha: 0.75),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+
+      final remainder = _sliceLineSegments(line, 1);
+      for (final seg in remainder) {
+        final mapped = _mapStyle(baseStyle, seg.style, palette);
+        spans.add(
+          TextSpan(
+            text: seg.text,
+            style: isCheckedLine
+                ? mapped.copyWith(
+                    color: baseColor.withValues(alpha: 0.65),
+                    decoration: TextDecoration.lineThrough,
+                  )
+                : mapped,
+          ),
+        );
+      }
+    }
 
     return RichText(
       textAlign: alignment == NoteTextAlignment.center
@@ -40,18 +107,47 @@ class LockStyledNoteText extends StatelessWidget {
           : TextAlign.start,
       maxLines: maxLines,
       overflow: maxLines != null ? TextOverflow.ellipsis : TextOverflow.clip,
-      text: TextSpan(
-        style: baseStyle,
-        children: segments
-            .map(
-              (segment) => TextSpan(
-                text: segment.text,
-                style: _mapStyle(baseStyle, segment.style, palette),
-              ),
-            )
-            .toList(growable: false),
-      ),
+      text: TextSpan(style: baseStyle, children: spans),
     );
+  }
+
+  List<List<StyledSegmentEntity>> _splitSegmentsIntoLines(
+    List<StyledSegmentEntity> input,
+  ) {
+    final lines = <List<StyledSegmentEntity>>[[]];
+    for (final seg in input) {
+      final parts = seg.text.split('\n');
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].isNotEmpty) {
+          lines.last.add(StyledSegmentEntity(text: parts[i], style: seg.style));
+        }
+        if (i < parts.length - 1) {
+          lines.add([]);
+        }
+      }
+    }
+    return lines;
+  }
+
+  List<StyledSegmentEntity> _sliceLineSegments(
+    List<StyledSegmentEntity> line,
+    int startOffset,
+  ) {
+    final result = <StyledSegmentEntity>[];
+    var remainingSkip = startOffset;
+    for (final seg in line) {
+      if (remainingSkip >= seg.text.length) {
+        remainingSkip -= seg.text.length;
+        continue;
+      }
+      final sliced =
+          remainingSkip > 0 ? seg.text.substring(remainingSkip) : seg.text;
+      remainingSkip = 0;
+      if (sliced.isNotEmpty) {
+        result.add(StyledSegmentEntity(text: sliced, style: seg.style));
+      }
+    }
+    return result;
   }
 
   TextStyle _mapStyle(

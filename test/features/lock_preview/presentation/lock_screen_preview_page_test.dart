@@ -128,4 +128,30 @@ void main() {
       expect(find.text('19:30'), findsNothing);
     },
   );
+
+  testWidgets(
+    'hides completed inline checkbox lines when showCompletedTodos is false',
+    (tester) async {
+      when(() => getNoteUseCase()).thenAnswer(
+        (_) async => const NoteEntity(
+          title: 'Alışveriş',
+          segments: [
+            StyledSegmentEntity(text: '☐ Ekmek al\n☑ Süt al'),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(
+        buildTestablePage(
+          settings: const WidgetSettingsEntity(showCompletedTodos: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final richTexts = tester.widgetList<RichText>(find.byType(RichText));
+      final rendered = richTexts.map((r) => r.text.toPlainText()).join(' ');
+      expect(rendered, contains('☐ Ekmek al'));
+      expect(rendered, isNot(contains('Süt al')));
+    },
+  );
 }

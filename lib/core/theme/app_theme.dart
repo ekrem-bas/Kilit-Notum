@@ -44,11 +44,19 @@ abstract final class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.borderSm),
-        side: BorderSide(
-          color: colorScheme.outline,
-          width: AppSpacing.borderWidth,
-        ),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          final borderColor = states.contains(WidgetState.disabled)
+              ? colorScheme.outlineVariant
+              : colorScheme.outline;
+          return BorderSide(
+            color: borderColor,
+            width: AppSpacing.borderWidth,
+          );
+        }),
         fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.surfaceContainerHigh;
+          }
           if (states.contains(WidgetState.selected)) {
             return colorScheme.secondary;
           }
@@ -60,6 +68,9 @@ abstract final class AppTheme {
         activeTrackColor: colorScheme.primary,
         inactiveTrackColor: colorScheme.surfaceContainerHighest,
         thumbColor: colorScheme.primary,
+        disabledActiveTrackColor: colorScheme.outlineVariant,
+        disabledInactiveTrackColor: colorScheme.surfaceContainerHigh,
+        disabledThumbColor: colorScheme.outlineVariant,
         overlayColor: colorScheme.primary.withValues(alpha: 0.12),
       ),
       cardTheme: CardThemeData(

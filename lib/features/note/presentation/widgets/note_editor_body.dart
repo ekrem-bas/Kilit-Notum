@@ -14,11 +14,13 @@ class NoteEditorBody extends StatelessWidget {
     super.key,
     required this.titleController,
     required this.bodyController,
+    required this.bodyFocusNode,
     required this.fontSize,
     required this.alignment,
     required this.todos,
     required this.isEmptyNote,
     required this.onTitleChanged,
+    required this.onBodyTap,
     required this.onStartWithTodo,
     required this.onTodoToggled,
     required this.onTodoTextChanged,
@@ -27,11 +29,13 @@ class NoteEditorBody extends StatelessWidget {
 
   final TextEditingController titleController;
   final RichNoteTextController bodyController;
+  final FocusNode bodyFocusNode;
   final double fontSize;
   final NoteTextAlignment alignment;
   final List<TodoItemEntity> todos;
   final bool isEmptyNote;
   final ValueChanged<String> onTitleChanged;
+  final VoidCallback onBodyTap;
   final VoidCallback onStartWithTodo;
   final ValueChanged<String> onTodoToggled;
   final void Function(String todoId, String text) onTodoTextChanged;
@@ -64,6 +68,8 @@ class NoteEditorBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.gutterMd),
         TextField(
           controller: bodyController,
+          focusNode: bodyFocusNode,
+          onTap: onBodyTap,
           textAlign: textAlign,
           keyboardType: TextInputType.multiline,
           textCapitalization: TextCapitalization.sentences,

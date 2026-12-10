@@ -76,7 +76,7 @@ void main() {
   );
 
   testWidgets(
-    'tapping Start With To-Do adds todo row, hides empty card, and enables Save',
+    'tapping Start With To-Do inserts inline checkbox, hides empty card, and enables Save',
     (tester) async {
       await tester.pumpWidget(buildTestablePage());
       await tester.pumpAndSettle();
@@ -88,7 +88,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(AppStrings.emptyStateTitle), findsNothing);
-      expect(find.text(AppStrings.newTodoPlaceholder), findsOneWidget);
+      final bodyField = tester.widget<TextField>(
+        find.widgetWithText(TextField, AppStrings.bodyHint),
+      );
+      expect(bodyField.controller?.text, '☐ ');
 
       final saveButton = tester.widget<FilledButton>(
         find.ancestor(
@@ -97,6 +100,32 @@ void main() {
         ),
       );
       expect(saveButton.onPressed, isNotNull);
+    },
+  );
+
+  testWidgets(
+    'tapping clear note button clears title/body and calls ClearNoteUseCase',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, AppStrings.titleHint),
+        'Silinecek Başlık',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, AppStrings.bodyHint),
+        'Silinecek Gövde',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip(AppStrings.clearNote));
+      await tester.pumpAndSettle();
+
+      verify(() => clearNoteUseCase()).called(1);
+      expect(find.text(AppStrings.emptyStateTitle), findsOneWidget);
+      expect(find.text('Silinecek Başlık'), findsNothing);
+      expect(find.text('Silinecek Gövde'), findsNothing);
     },
   );
 

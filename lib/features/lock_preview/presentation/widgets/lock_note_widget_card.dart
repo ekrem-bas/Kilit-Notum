@@ -128,6 +128,7 @@ class LockNoteWidgetCard extends StatelessWidget {
               fontSize: bodyFontSize,
               baseColor: foregroundColor.withValues(alpha: 0.95),
               onGlass: isTransparent,
+              showCompletedTodos: settings.showCompletedTodos,
               maxLines: compact ? 2 : null,
             )
           else if (note.todos.isEmpty)

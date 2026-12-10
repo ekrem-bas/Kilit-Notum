@@ -1,5 +1,6 @@
 import 'package:kilit_not/core/constants/app_strings.dart';
 import 'package:kilit_not/core/constants/editor_constants.dart';
+import 'package:kilit_not/core/theme/app_motion.dart';
 import 'package:kilit_not/core/theme/app_spacing.dart';
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
 import 'package:kilit_not/core/widgets/app_checkbox_tile.dart';
@@ -45,36 +46,42 @@ class AppearanceSettingsCard extends StatelessWidget {
                 onChanged: onTransparentChanged,
               ),
               const Divider(),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.gutterLg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              IgnorePointer(
+                ignoring: !settings.isTransparentBackground,
+                child: AnimatedOpacity(
+                  opacity: settings.isTransparentBackground ? 1.0 : 0.42,
+                  duration: AppMotion.stateChange,
+                  curve: AppMotion.stateChangeCurve,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.gutterLg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          AppStrings.backgroundOpacityLabel,
-                          style: context.textTheme.bodyMedium,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              AppStrings.backgroundOpacityLabel,
+                              style: context.textTheme.bodyMedium,
+                            ),
+                            Text(
+                              '%$opacityPercent',
+                              style: context.kilitTheme.monoSmall.copyWith(
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          '%$opacityPercent',
-                          style: context.kilitTheme.monoSmall.copyWith(
-                            color: colorScheme.primary,
-                          ),
+                        const SizedBox(height: AppSpacing.gutterXs),
+                        Slider(
+                          min: EditorConstants.minWidgetOpacity,
+                          max: EditorConstants.maxWidgetOpacity,
+                          value: settings.backgroundOpacity,
+                          onChanged: onOpacityChanged,
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.gutterXs),
-                    Slider(
-                      min: EditorConstants.minWidgetOpacity,
-                      max: EditorConstants.maxWidgetOpacity,
-                      value: settings.backgroundOpacity,
-                      onChanged: settings.isTransparentBackground
-                          ? onOpacityChanged
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
               const Divider(),
@@ -86,7 +93,10 @@ class AppearanceSettingsCard extends StatelessWidget {
                 value: settings.isTransparentBackground
                     ? settings.isFrostedGlassEnabled
                     : false,
-                onChanged: onFrostedGlassChanged,
+                enabled: settings.isTransparentBackground,
+                onChanged: settings.isTransparentBackground
+                    ? onFrostedGlassChanged
+                    : null,
               ),
             ],
           ),

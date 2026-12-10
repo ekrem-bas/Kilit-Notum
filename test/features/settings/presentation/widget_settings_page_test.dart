@@ -133,4 +133,30 @@ void main() {
 
     expect(find.text(AppStrings.widgetSettingsTitle), findsOneWidget);
   });
+
+  testWidgets(
+    'disables and mutes frosted glass and opacity when transparent background is off',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      final transparentTile = find.text(AppStrings.transparentBackgroundTitle);
+      await tester.ensureVisible(transparentTile);
+      await tester.tap(transparentTile);
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppStrings.frostedGlassDisabledTooltip), findsOneWidget);
+
+      final frostedTile = find.text(AppStrings.frostedGlassTitle);
+      await tester.ensureVisible(frostedTile);
+      await tester.tap(frostedTile);
+      await tester.pumpAndSettle();
+
+      final animatedOpacities = tester
+          .widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity))
+          .where((w) => w.opacity == 0.42)
+          .toList();
+      expect(animatedOpacities, hasLength(2));
+    },
+  );
 }
