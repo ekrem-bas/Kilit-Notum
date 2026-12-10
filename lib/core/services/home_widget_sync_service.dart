@@ -8,8 +8,9 @@ import 'package:kilit_not/core/services/lock_widget_sync_service.dart';
 
 /// Native widget paylaşımlı depolama ve sağlayıcı sabitleri.
 abstract final class HomeWidgetConfig {
-  static const String appGroupId = 'group.com.example.kilitNot';
+  static const String appGroupId = 'group.com.ekrembas.KilitNotum';
   static const String androidProviderName = 'KilitNotWidgetProvider';
+  static const String androidLockProviderName = 'KilitNotLockWidgetProvider';
   static const String iOSWidgetName = 'KilitNotWidget';
 
   static const String notePayloadKey = 'kilit_not_note_json';
@@ -25,7 +26,7 @@ abstract interface class HomeWidgetClient {
   Future<void> saveWidgetData<T>(String id, T? data);
   Future<void> updateWidget({
     required String androidName,
-    required String iOSName,
+    String? iOSName,
   });
 }
 
@@ -42,7 +43,7 @@ class FlutterHomeWidgetClient implements HomeWidgetClient {
   @override
   Future<void> updateWidget({
     required String androidName,
-    required String iOSName,
+    String? iOSName,
   }) =>
       HomeWidget.updateWidget(
         androidName: androidName,
@@ -62,6 +63,16 @@ class HomeWidgetSyncService implements LockWidgetSyncService {
     if (_appGroupInitialized) return;
     await _client.setAppGroupId(HomeWidgetConfig.appGroupId);
     _appGroupInitialized = true;
+  }
+
+  Future<void> _updateAllWidgets() async {
+    await _client.updateWidget(
+      androidName: HomeWidgetConfig.androidProviderName,
+      iOSName: HomeWidgetConfig.iOSWidgetName,
+    );
+    await _client.updateWidget(
+      androidName: HomeWidgetConfig.androidLockProviderName,
+    );
   }
 
   @override
@@ -85,10 +96,7 @@ class HomeWidgetSyncService implements LockWidgetSyncService {
         HomeWidgetConfig.noteTimeKey,
         payload['displayTimeBadge'] as String?,
       );
-      await _client.updateWidget(
-        androidName: HomeWidgetConfig.androidProviderName,
-        iOSName: HomeWidgetConfig.iOSWidgetName,
-      );
+      await _updateAllWidgets();
     } on MissingPluginException {
       // Test veya desteklenmeyen platformlarda sessizce yoksay.
     } on PlatformException {
@@ -105,10 +113,7 @@ class HomeWidgetSyncService implements LockWidgetSyncService {
         HomeWidgetConfig.settingsPayloadKey,
         jsonEncode(payload),
       );
-      await _client.updateWidget(
-        androidName: HomeWidgetConfig.androidProviderName,
-        iOSName: HomeWidgetConfig.iOSWidgetName,
-      );
+      await _updateAllWidgets();
     } on MissingPluginException {
       // Test veya desteklenmeyen platformlarda sessizce yoksay.
     } on PlatformException {

@@ -70,6 +70,11 @@ void main() {
         iOSName: HomeWidgetConfig.iOSWidgetName,
       ),
     ).called(2);
+    verify(
+      () => client.updateWidget(
+        androidName: HomeWidgetConfig.androidLockProviderName,
+      ),
+    ).called(2);
   });
 
   test('syncSettingsPayload saves settings json and updates widget', () async {
@@ -90,6 +95,11 @@ void main() {
       () => client.updateWidget(
         androidName: HomeWidgetConfig.androidProviderName,
         iOSName: HomeWidgetConfig.iOSWidgetName,
+      ),
+    ).called(1);
+    verify(
+      () => client.updateWidget(
+        androidName: HomeWidgetConfig.androidLockProviderName,
       ),
     ).called(1);
   });

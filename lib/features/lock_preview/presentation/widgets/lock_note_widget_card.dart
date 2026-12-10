@@ -153,13 +153,13 @@ class LockNoteWidgetCard extends StatelessWidget {
             for (var i = 0; i < visibleTodos.length; i++) ...[
               if (i > 0) const SizedBox(height: AppSpacing.gutterSm),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Icon(
                     visibleTodos[i].isCompleted
-                        ? Icons.check_box_rounded
-                        : Icons.check_box_outline_blank_rounded,
-                    size: 18,
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: bodyFontSize * 1.25,
                     color: visibleTodos[i].isCompleted
                         ? (isTransparent
                             ? foregroundColor.withValues(alpha: 0.72)

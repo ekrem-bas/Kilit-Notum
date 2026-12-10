@@ -150,8 +150,13 @@ void main() {
 
       final richTexts = tester.widgetList<RichText>(find.byType(RichText));
       final rendered = richTexts.map((r) => r.text.toPlainText()).join(' ');
-      expect(rendered, contains('☐ Ekmek al'));
+      expect(rendered, contains('Ekmek al'));
       expect(rendered, isNot(contains('Süt al')));
+      expect(
+        find.byIcon(Icons.radio_button_unchecked_rounded),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
     },
   );
 }

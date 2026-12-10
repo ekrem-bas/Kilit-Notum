@@ -33,7 +33,7 @@ class ToolbarListGroup extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AppIconButton(
-            icon: Icons.check_box_outlined,
+            icon: Icons.check_circle_outline_rounded,
             tooltip: AppStrings.addTodo,
             isActive: isCheckboxActive,
             iconColor: colorScheme.secondary,

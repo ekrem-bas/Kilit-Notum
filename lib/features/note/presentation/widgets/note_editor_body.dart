@@ -56,7 +56,9 @@ class NoteEditorBody extends StatelessWidget {
           controller: titleController,
           onChanged: onTitleChanged,
           textCapitalization: TextCapitalization.sentences,
-          maxLines: null,
+          textInputAction: TextInputAction.next,
+          maxLines: 1,
+          onSubmitted: (_) => bodyFocusNode.requestFocus(),
           style: textTheme.headlineLarge,
           decoration: InputDecoration(
             hintText: AppStrings.titleHint,

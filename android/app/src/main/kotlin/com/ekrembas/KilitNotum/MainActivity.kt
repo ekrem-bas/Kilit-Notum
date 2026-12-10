@@ -1,4 +1,4 @@
-package com.example.kilit_not
+package com.ekrembas.KilitNotum
 
 import io.flutter.embedding.android.FlutterActivity
 

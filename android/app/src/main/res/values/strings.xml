@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kilit Not</string>
+    <string name="app_name">Kilit Notum</string>
     <string name="kilit_not_widget_description">Tek not, her an kilit ekranında.</string>
+    <string name="kilit_not_lock_widget_label">Kilit Notum (Kilit Ekranı)</string>
+    <string name="kilit_not_lock_widget_description">Boşken gizlenir, yalnızca not varken görünür.</string>
 </resources>

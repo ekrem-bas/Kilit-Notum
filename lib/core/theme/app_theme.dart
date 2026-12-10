@@ -43,7 +43,7 @@ abstract final class AppTheme {
         space: AppSpacing.borderWidth,
       ),
       checkboxTheme: CheckboxThemeData(
-        shape: const RoundedRectangleBorder(borderRadius: AppRadii.borderSm),
+        shape: const CircleBorder(),
         side: WidgetStateBorderSide.resolveWith((states) {
           final borderColor = states.contains(WidgetState.disabled)
               ? colorScheme.outlineVariant

@@ -4,7 +4,7 @@ abstract final class AppStrings {
   static const String appIconAsset = 'assets/images/app_icon.jpeg';
 
   // Marka ve Splash
-  static const String appName = 'Kilit Not';
+  static const String appName = 'Kilit Notum';
   static const String splashTagline = 'Tek not, her an kilit ekranında.';
   static const String splashReadyBadge = "Kilit ekranı widget'ı hazır";
 

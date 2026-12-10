@@ -37,84 +37,101 @@ class NoteMetaRow extends StatelessWidget {
         Expanded(
           child: Text(
             TurkishDateFormatter.formatEditorDate(date),
-            style: context.textTheme.labelSmall,
+            style: context.textTheme.labelSmall?.copyWith(fontSize: 13),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
         Material(
           color: colorScheme.surfaceContainer,
-          borderRadius: AppRadii.borderSm,
+          borderRadius: AppRadii.borderMd,
           child: InkWell(
             canRequestFocus: false,
             onTap: onPickReminderTime,
-            borderRadius: AppRadii.borderSm,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.gutterSm,
-                vertical: AppSpacing.gutterXs,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.schedule_rounded,
-                    size: 14,
-                    color: hasReminder
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: AppSpacing.gutterXs),
-                  Text(
-                    hasReminder ? reminderTime! : AppStrings.addReminderTime,
-                    style: hasReminder
-                        ? context.kilitTheme.monoSmall.copyWith(
-                            color: colorScheme.primary,
-                          )
-                        : context.textTheme.labelSmall,
-                  ),
-                  if (hasReminder) ...[
-                    const SizedBox(width: AppSpacing.gutterXs),
-                    InkWell(
-                      canRequestFocus: false,
-                      onTap: onClearReminderTime,
-                      borderRadius: AppRadii.borderFull,
-                      child: Icon(
-                        Icons.close_rounded,
-                        size: 14,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+            borderRadius: AppRadii.borderMd,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 38),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutterMd,
+                  vertical: AppSpacing.gutterSm,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 18,
+                      color: hasReminder
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
                     ),
+                    const SizedBox(width: AppSpacing.gutterXs),
+                    Text(
+                      hasReminder ? reminderTime! : AppStrings.addReminderTime,
+                      style: hasReminder
+                          ? context.kilitTheme.monoSmall.copyWith(
+                              fontSize: 14,
+                              color: colorScheme.primary,
+                            )
+                          : context.textTheme.labelLarge?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                    ),
+                    if (hasReminder) ...[
+                      const SizedBox(width: AppSpacing.gutterXs),
+                      InkWell(
+                        canRequestFocus: false,
+                        onTap: onClearReminderTime,
+                        borderRadius: AppRadii.borderFull,
+                        child: Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
         ),
         const SizedBox(width: AppSpacing.gutterSm),
         Container(
+          constraints: const BoxConstraints(minHeight: 38),
+          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.gutterSm,
-            vertical: AppSpacing.gutterXs,
+            horizontal: AppSpacing.gutterMd,
+            vertical: AppSpacing.gutterSm,
           ),
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainer,
-            borderRadius: AppRadii.borderSm,
+            borderRadius: AppRadii.borderMd,
           ),
           child: Text(
             '${fontSize.round()}px',
-            style: context.kilitTheme.monoSmall,
+            style: context.kilitTheme.monoSmall.copyWith(fontSize: 14),
           ),
         ),
         if (canClear) ...[
-          const SizedBox(width: AppSpacing.gutterXs),
-          AppIconButton(
-            icon: Icons.delete_outline_rounded,
-            tooltip: AppStrings.clearNote,
-            iconSize: 18,
-            size: 28,
-            iconColor: colorScheme.error,
-            onPressed: onClearNote,
+          const SizedBox(width: AppSpacing.gutterSm),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colorScheme.errorContainer.withValues(alpha: 0.4),
+              borderRadius: AppRadii.borderMd,
+            ),
+            child: AppIconButton(
+              icon: Icons.delete_outline_rounded,
+              tooltip: AppStrings.clearNote,
+              iconSize: 22,
+              size: 38,
+              iconColor: colorScheme.error,
+              onPressed: onClearNote,
+            ),
           ),
         ],
       ],

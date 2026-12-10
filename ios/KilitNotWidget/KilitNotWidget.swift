@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-private let appGroupId = "group.com.example.kilitNot"
+private let appGroupId = "group.com.ekrembas.KilitNotum"
 private let noteJsonKey = "kilit_not_note_json"
 private let settingsJsonKey = "kilit_not_settings_json"
 private let noteTitleKey = "kilit_not_title"
@@ -24,7 +24,7 @@ struct KilitNotProvider: TimelineProvider {
         KilitNotEntry(
             date: Date(),
             title: "Akşam Planı",
-            body: "☐ Eczaneden reçeteyi al\n☐ Fırından ekmek al",
+            body: "○ Eczaneden reçeteyi al\n○ Fırından ekmek al",
             timeBadge: "19:30",
             isTransparent: true,
             backgroundOpacity: 0.40,
@@ -69,10 +69,13 @@ struct KilitNotProvider: TimelineProvider {
                 .filter { !$0.hasPrefix("☑ ") }
                 .joined(separator: "\n")
         }
+        rawBody = rawBody
+            .replacingOccurrences(of: "☐ ", with: "○ ")
+            .replacingOccurrences(of: "☑ ", with: "◉ ")
 
         return KilitNotEntry(
             date: Date(),
-            title: rawTitle.isEmpty ? "KilitNot" : rawTitle,
+            title: rawTitle.isEmpty ? "Kilit Notum" : rawTitle,
             body: rawBody,
             timeBadge: rawTime,
             isTransparent: isTransparent,
@@ -144,7 +147,7 @@ struct KilitNotWidget: Widget {
         StaticConfiguration(kind: kind, provider: KilitNotProvider()) { entry in
             KilitNotWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("KilitNot")
+        .configurationDisplayName("Kilit Notum")
         .description("Tek not, her an kilit ekranında.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }

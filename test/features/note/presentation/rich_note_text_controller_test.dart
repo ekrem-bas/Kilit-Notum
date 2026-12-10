@@ -304,5 +304,67 @@ void main() {
       expect(controller.isCurrentLineCheckbox, isFalse);
       expect(controller.isCurrentLineBullet, isTrue);
     });
+
+    testWidgets(
+      'buildTextSpan renders round Material glyphs scaled at 1.25x with 1:1 text length',
+      (tester) async {
+        final controller = RichNoteTextController(
+          initialSegments: const [
+            StyledSegmentEntity(text: '☐ Alınacak\n☑ Alındı'),
+          ],
+        );
+
+        late TextSpan builtSpan;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) {
+                builtSpan = controller.buildTextSpan(
+                  context: context,
+                  style: const TextStyle(fontSize: 16),
+                  withComposing: false,
+                );
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+
+        expect(builtSpan.toPlainText().length, controller.text.length);
+        final children = builtSpan.children!.cast<TextSpan>();
+        final uncheckedSpan = children[0];
+        final checkedSpan = children[2];
+
+        expect(
+          uncheckedSpan.text,
+          String.fromCharCode(Icons.radio_button_unchecked.codePoint),
+        );
+        expect(uncheckedSpan.style?.fontFamily, Icons.radio_button_unchecked.fontFamily);
+        expect(uncheckedSpan.style?.fontSize, 16 * 1.25);
+        expect(uncheckedSpan.style?.color, Colors.transparent);
+        expect(
+          uncheckedSpan.style?.shadows?.single.offset,
+          const Offset(
+            0,
+            16 * RichNoteTextController.checkboxBaselineOffsetFactor,
+          ),
+        );
+
+        expect(
+          checkedSpan.text,
+          String.fromCharCode(Icons.check_circle.codePoint),
+        );
+        expect(checkedSpan.style?.fontFamily, Icons.check_circle.fontFamily);
+        expect(checkedSpan.style?.fontSize, 16 * 1.25);
+        expect(checkedSpan.style?.color, Colors.transparent);
+        expect(
+          checkedSpan.style?.shadows?.single.offset,
+          const Offset(
+            0,
+            16 * RichNoteTextController.checkboxBaselineOffsetFactor,
+          ),
+        );
+      },
+    );
   });
 }

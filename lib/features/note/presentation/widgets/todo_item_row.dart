@@ -70,16 +70,23 @@ class _TodoItemRowState extends State<TodoItemRow> {
     final highlightColor = _resolveHighlight(context);
     final isCompleted = widget.todo.isCompleted;
 
+    final targetSize = widget.fontSize * 1.25;
+    final scale = targetSize / 18.0;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
-          width: 24,
-          height: 24,
-          child: Checkbox(
-            value: isCompleted,
-            activeColor: colorScheme.secondary,
-            onChanged: (_) => widget.onToggled(),
+          width: targetSize + 6,
+          height: targetSize + 6,
+          child: Transform.scale(
+            scale: scale,
+            child: Checkbox(
+              shape: const CircleBorder(),
+              value: isCompleted,
+              activeColor: colorScheme.secondary,
+              onChanged: (_) => widget.onToggled(),
+            ),
           ),
         ),
         const SizedBox(width: AppSpacing.gutterMd),

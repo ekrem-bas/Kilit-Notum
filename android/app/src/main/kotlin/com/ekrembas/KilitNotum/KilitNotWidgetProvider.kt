@@ -1,11 +1,14 @@
-package com.example.kilit_not
+package com.ekrembas.KilitNotum
 
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.text.Layout
 import android.text.SpannableStringBuilder
@@ -13,6 +16,7 @@ import android.text.Spanned
 import android.text.style.AlignmentSpan
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
@@ -26,7 +30,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
-class KilitNotWidgetProvider : HomeWidgetProvider() {
+open class KilitNotWidgetProvider : HomeWidgetProvider() {
+
+    protected open val alwaysHideWhenEmpty: Boolean = false
 
     override fun onAppWidgetOptionsChanged(
         context: Context,
@@ -99,17 +105,32 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
 
         for (widgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.kilit_not_widget)
+            val options = appWidgetManager.getAppWidgetOptions(widgetId)
+            val shouldHideEmpty =
+                isEmpty && (alwaysHideWhenEmpty || isKeyguardHost(options))
+
+            if (shouldHideEmpty) {
+                views.setViewVisibility(android.R.id.background, View.GONE)
+                views.setViewVisibility(R.id.widget_bg_fill, View.GONE)
+                views.setViewVisibility(R.id.widget_bg_border, View.GONE)
+                views.setViewVisibility(R.id.widget_content, View.GONE)
+                appWidgetManager.updateAppWidget(widgetId, views)
+                continue
+            }
+
+            views.setViewVisibility(android.R.id.background, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_bg_fill, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_bg_border, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_content, View.VISIBLE)
 
             val launchIntent = HomeWidgetLaunchIntent.getActivity(
                 context,
                 MainActivity::class.java,
             )
-            views.setOnClickPendingIntent(R.id.widget_root, launchIntent)
+            views.setOnClickPendingIntent(android.R.id.background, launchIntent)
 
-            views.setInt(R.id.widget_bg_fill, "setColorFilter", palette.fillRgb)
-            views.setInt(R.id.widget_bg_fill, "setImageAlpha", palette.fillAlpha)
-            views.setInt(R.id.widget_bg_border, "setColorFilter", palette.borderRgb)
-            views.setInt(R.id.widget_bg_border, "setImageAlpha", palette.borderAlpha)
+            applyTintAndAlpha(views, R.id.widget_bg_fill, palette.fillRgb, palette.fillAlpha)
+            applyTintAndAlpha(views, R.id.widget_bg_border, palette.borderRgb, palette.borderAlpha)
 
             views.setTextColor(R.id.widget_title, palette.foregroundColor)
             views.setTextColor(R.id.widget_time, palette.mutedColor)
@@ -118,7 +139,7 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
             views.setTextViewTextSize(R.id.widget_body, TypedValue.COMPLEX_UNIT_SP, fontSize)
 
             if (isEmpty) {
-                views.setTextViewText(R.id.widget_title, "Kilit Not")
+                views.setTextViewText(R.id.widget_title, "Kilit Notum")
                 views.setViewVisibility(R.id.widget_time, View.GONE)
                 views.setTextViewText(
                     R.id.widget_body,
@@ -129,7 +150,7 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
             } else {
                 views.setTextViewText(
                     R.id.widget_title,
-                    if (rawTitle.isNotEmpty()) rawTitle else "Kilit Not",
+                    if (rawTitle.isNotEmpty()) rawTitle else "Kilit Notum",
                 )
 
                 if (showTimeBadge && timeBadge.isNotEmpty()) {
@@ -174,6 +195,44 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
             }
 
             appWidgetManager.updateAppWidget(widgetId, views)
+        }
+    }
+
+    private fun isKeyguardHost(options: Bundle): Boolean {
+        val category = options.getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, -1)
+        if (category != -1 && (category and AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD) != 0) {
+            return true
+        }
+        for (key in options.keySet()) {
+            val lower = key.lowercase()
+            if (lower.contains("keyguard") ||
+                lower.contains("lockscreen") ||
+                lower.contains("lock_screen") ||
+                lower.contains("lockstar")
+            ) {
+                @Suppress("DEPRECATION")
+                val value = options.get(key)
+                if (value == true || (value is Int && value > 0)) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    private fun applyTintAndAlpha(
+        views: RemoteViews,
+        viewId: Int,
+        rgb: Int,
+        alpha: Int,
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setInt(viewId, "setImageAlpha", 255)
+            val argb = Color.argb(alpha, Color.red(rgb), Color.green(rgb), Color.blue(rgb))
+            views.setColorStateList(viewId, "setImageTintList", ColorStateList.valueOf(argb))
+        } else {
+            views.setInt(viewId, "setColorFilter", rgb)
+            views.setInt(viewId, "setImageAlpha", alpha)
         }
     }
 
@@ -232,6 +291,7 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
         for (line in lines) {
             val lineText = line.joinToString("") { it.text }
             val isChecked = lineText.startsWith("☑ ")
+            val isUnchecked = lineText.startsWith("☐ ")
             if (isChecked && !showCompletedTodos) continue
 
             if (wroteLine) builder.append('\n')
@@ -240,7 +300,13 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
             val lineStart = builder.length
             for (part in line) {
                 val start = builder.length
-                builder.append(part.text)
+                val textToAppend = if (start == lineStart && (isChecked || isUnchecked)) {
+                    val glyph = if (isChecked) "◉" else "○"
+                    glyph + part.text.substring(1)
+                } else {
+                    part.text
+                }
+                builder.append(textToAppend)
                 val end = builder.length
                 if (start >= end) continue
 
@@ -294,13 +360,24 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
                 }
             }
 
-            if (isChecked && builder.length > lineStart + 1) {
+            if ((isChecked || isUnchecked) && builder.length > lineStart) {
                 builder.setSpan(
-                    ForegroundColorSpan(palette.secondaryColor),
+                    RelativeSizeSpan(1.15f),
                     lineStart,
                     lineStart + 1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
                 )
+                builder.setSpan(
+                    ForegroundColorSpan(
+                        if (isChecked) palette.secondaryColor else palette.mutedColor,
+                    ),
+                    lineStart,
+                    lineStart + 1,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+            }
+
+            if (isChecked && builder.length > lineStart + 1) {
                 builder.setSpan(
                     StrikethroughSpan(),
                     lineStart + 1,
@@ -346,18 +423,27 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
 
             val text = todo.optString("text", "").ifBlank { "Yeni yapılacak madde" }
             val start = builder.length
-            builder.append(if (isCompleted) "☑ " else "☐ ")
+            builder.append(if (isCompleted) "◉ " else "○ ")
             val textStart = builder.length
             builder.append(text)
             val end = builder.length
 
+            builder.setSpan(
+                RelativeSizeSpan(1.15f),
+                start,
+                start + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            builder.setSpan(
+                ForegroundColorSpan(
+                    if (isCompleted) palette.secondaryColor else palette.mutedColor,
+                ),
+                start,
+                start + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+
             if (isCompleted) {
-                builder.setSpan(
-                    ForegroundColorSpan(palette.secondaryColor),
-                    start,
-                    start + 1,
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-                )
                 builder.setSpan(
                     StrikethroughSpan(),
                     textStart,

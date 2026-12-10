@@ -160,6 +160,53 @@ void main() {
     },
   );
 
+  testWidgets(
+    'submitting title moves focus directly to body field and keeps title single-line',
+    (tester) async {
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      final titleFinder = find.widgetWithText(TextField, AppStrings.titleHint);
+      final bodyFinder = find.widgetWithText(TextField, AppStrings.bodyHint);
+
+      final titleField = tester.widget<TextField>(titleFinder);
+      expect(titleField.maxLines, 1);
+
+      await tester.showKeyboard(titleFinder);
+      await tester.enterText(titleFinder, 'Başlık');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+
+      final bodyField = tester.widget<TextField>(bodyFinder);
+      expect(bodyField.focusNode?.hasFocus, isTrue);
+    },
+  );
+
+  testWidgets(
+    'renders enlarged meta row without overflow on narrow 360px screen with reminder and clear button',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      when(() => getNoteUseCase()).thenAnswer(
+        (_) async => NoteEntity.empty.copyWith(
+          title: 'Test Notu',
+          reminderTime: '19:30',
+        ),
+      );
+
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      expect(find.text('19:30'), findsOneWidget);
+      expect(find.text('17px'), findsOneWidget);
+      expect(find.byTooltip(AppStrings.clearNote), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('renders cleanly in dark theme without overflow', (tester) async {
     await tester.pumpWidget(buildTestablePage(theme: AppTheme.dark));
     await tester.pumpAndSettle();

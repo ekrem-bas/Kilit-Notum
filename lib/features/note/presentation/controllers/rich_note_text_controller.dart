@@ -17,6 +17,8 @@ class RichNoteTextController extends TextEditingController {
   static const String _bulletPrefix = '• ';
   static const String uncheckedBoxPrefix = '☐ ';
   static const String checkedBoxPrefix = '☑ ';
+  static const double checkboxScaleFactor = 1.25;
+  static const double checkboxBaselineOffsetFactor = 0.26;
 
   VoidCallback? onDocumentChanged;
 
@@ -475,7 +477,10 @@ class RichNoteTextController extends TextEditingController {
           charComposing != runComposing) {
         children.add(
           TextSpan(
-            text: currentText.substring(runStart, i),
+            text: _displayTextForRun(
+              currentText.substring(runStart, i),
+              runRole,
+            ),
             style: _toFlutterTextStyle(
               baseStyle: baseStyle,
               segmentStyle: runStyle,
@@ -495,7 +500,10 @@ class RichNoteTextController extends TextEditingController {
 
     children.add(
       TextSpan(
-        text: currentText.substring(runStart),
+        text: _displayTextForRun(
+          currentText.substring(runStart),
+          runRole,
+        ),
         style: _toFlutterTextStyle(
           baseStyle: baseStyle,
           segmentStyle: runStyle,
@@ -535,6 +543,16 @@ class RichNoteTextController extends TextEditingController {
     return roles;
   }
 
+  String _displayTextForRun(String raw, _InlineCheckboxRole role) {
+    if (role == _InlineCheckboxRole.uncheckedGlyph) {
+      return String.fromCharCode(Icons.radio_button_unchecked.codePoint);
+    }
+    if (role == _InlineCheckboxRole.checkedGlyph) {
+      return String.fromCharCode(Icons.check_circle.codePoint);
+    }
+    return raw;
+  }
+
   TextStyle _toFlutterTextStyle({
     required TextStyle baseStyle,
     required SegmentStyle segmentStyle,
@@ -543,16 +561,35 @@ class RichNoteTextController extends TextEditingController {
     required _InlineCheckboxRole role,
     required bool isComposing,
   }) {
+    final baseFontSize = baseStyle.fontSize ?? 17.0;
     if (role == _InlineCheckboxRole.uncheckedGlyph) {
       return baseStyle.copyWith(
-        color: colorScheme.outline,
-        fontWeight: FontWeight.w600,
+        fontFamily: Icons.radio_button_unchecked.fontFamily,
+        package: Icons.radio_button_unchecked.fontPackage,
+        fontSize: baseFontSize * checkboxScaleFactor,
+        height: 1.0,
+        color: Colors.transparent,
+        shadows: [
+          Shadow(
+            color: colorScheme.outline,
+            offset: Offset(0, baseFontSize * checkboxBaselineOffsetFactor),
+          ),
+        ],
       );
     }
     if (role == _InlineCheckboxRole.checkedGlyph) {
       return baseStyle.copyWith(
-        color: colorScheme.secondary,
-        fontWeight: FontWeight.w600,
+        fontFamily: Icons.check_circle.fontFamily,
+        package: Icons.check_circle.fontPackage,
+        fontSize: baseFontSize * checkboxScaleFactor,
+        height: 1.0,
+        color: Colors.transparent,
+        shadows: [
+          Shadow(
+            color: colorScheme.secondary,
+            offset: Offset(0, baseFontSize * checkboxBaselineOffsetFactor),
+          ),
+        ],
       );
     }
 
