@@ -55,6 +55,8 @@ abstract final class AppStrings {
   static const String frostedGlassTitle = 'Buzlu Cam Efekti';
   static const String frostedGlassSubtitle =
       'Arka planı hafifçe bulanıklaştırır';
+  static const String frostedGlassDisabledTooltip =
+      'Buzlu cam efekti yalnızca şeffaf arka plan etkinleştirildiğinde kullanılabilir';
   static const String contentPreferencesTitle = 'İçerik Tercihleri';
   static const String showCompletedTodosTitle = 'Tamamlanan Maddeleri Göster';
   static const String showCompletedTodosSubtitle =
