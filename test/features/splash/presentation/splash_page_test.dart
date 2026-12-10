@@ -27,7 +27,7 @@ void main() {
 
     expect(find.text(AppStrings.appName), findsOneWidget);
     expect(find.text(AppStrings.splashTagline), findsOneWidget);
-    expect(find.text(AppStrings.splashReadyBadge), findsOneWidget);
+    expect(find.text(AppStrings.splashReadyBadge), findsNothing);
     expect(completed, isFalse);
 
     await tester.pump(const Duration(milliseconds: 60));

@@ -26,6 +26,26 @@ class RichNoteTextController extends TextEditingController {
 
   SegmentStyle get activeStyle => _activeStyle;
 
+  bool get isCurrentLineCheckbox {
+    final lineStart = _currentLineStart();
+    return value.text.startsWith(uncheckedBoxPrefix, lineStart) ||
+        value.text.startsWith(checkedBoxPrefix, lineStart);
+  }
+
+  bool get isCurrentLineBullet {
+    final lineStart = _currentLineStart();
+    return value.text.startsWith(_bulletPrefix, lineStart);
+  }
+
+  int _currentLineStart() {
+    final currentText = value.text;
+    final sel = value.selection;
+    final cursor = sel.isValid
+        ? sel.baseOffset.clamp(0, currentText.length)
+        : currentText.length;
+    return _lineStartForOffset(currentText, cursor);
+  }
+
   /// Kalıcı segment listesinden editörü `onDocumentChanged` tetiklemeden yükler.
   void loadFromSegments(List<StyledSegmentEntity> segments) {
     final buffer = StringBuffer();
@@ -88,7 +108,10 @@ class RichNoteTextController extends TextEditingController {
     final newText = newValue.text;
 
     if (oldText != newText) {
-      if (_tryHandleCheckboxEnter(oldText, newText, newValue.selection)) {
+      if (_tryHandleDashSpaceToBullet(oldText, newText, newValue.selection)) {
+        return;
+      }
+      if (_tryHandleListPrefixEnter(oldText, newText, newValue.selection)) {
         return;
       }
       _reconcileStylesOnTextEdit(oldText, newText);
@@ -176,6 +199,17 @@ class RichNoteTextController extends TextEditingController {
         nextText.length,
       );
       _commitProgrammaticValue(nextText, nextCursor);
+      return;
+    }
+
+    if (currentText.startsWith(uncheckedBoxPrefix, actualLineStart) ||
+        currentText.startsWith(checkedBoxPrefix, actualLineStart)) {
+      final nextText = currentText.replaceRange(
+        actualLineStart,
+        actualLineStart + 2,
+        _bulletPrefix,
+      );
+      _commitProgrammaticValue(nextText, cursor.clamp(0, nextText.length));
       return;
     }
 
@@ -276,7 +310,38 @@ class RichNoteTextController extends TextEditingController {
     return true;
   }
 
-  bool _tryHandleCheckboxEnter(
+  bool _tryHandleDashSpaceToBullet(
+    String oldText,
+    String newText,
+    TextSelection newSelection,
+  ) {
+    if (!newSelection.isValid || !newSelection.isCollapsed) return false;
+
+    final (prefix, suffix) = _computeCommonAffixes(oldText, newText);
+    final removedCount = oldText.length - prefix - suffix;
+    final insertedText = newText.substring(prefix, newText.length - suffix);
+
+    if (removedCount != 0 || insertedText != ' ') return false;
+
+    final lineStart = _lineStartForOffset(oldText, prefix);
+    if (prefix != lineStart + 1 || oldText.codeUnitAt(lineStart) != 0x2D) {
+      return false;
+    }
+
+    _alignStylesLength(oldText.length);
+    final style =
+        lineStart < _charStyles.length ? _charStyles[lineStart] : _activeStyle;
+    final nextText = oldText.replaceRange(lineStart, lineStart + 1, _bulletPrefix);
+    _charStyles.replaceRange(
+      lineStart,
+      lineStart + 1,
+      List<SegmentStyle>.filled(_bulletPrefix.length, style),
+    );
+    _commitProgrammaticValue(nextText, lineStart + _bulletPrefix.length);
+    return true;
+  }
+
+  bool _tryHandleListPrefixEnter(
     String oldText,
     String newText,
     TextSelection newSelection,
@@ -290,9 +355,15 @@ class RichNoteTextController extends TextEditingController {
     if (removedCount != 0 || insertedText != '\n') return false;
 
     final prevLineStart = _lineStartForOffset(oldText, prefix);
-    final isUnchecked = oldText.startsWith(uncheckedBoxPrefix, prevLineStart);
-    final isChecked = oldText.startsWith(checkedBoxPrefix, prevLineStart);
-    if (!isUnchecked && !isChecked) return false;
+    final String? continuationPrefix;
+    if (oldText.startsWith(uncheckedBoxPrefix, prevLineStart) ||
+        oldText.startsWith(checkedBoxPrefix, prevLineStart)) {
+      continuationPrefix = uncheckedBoxPrefix;
+    } else if (oldText.startsWith(_bulletPrefix, prevLineStart)) {
+      continuationPrefix = _bulletPrefix;
+    } else {
+      return false;
+    }
 
     final contentStart = prevLineStart + 2;
     if (prefix < contentStart) return false;
@@ -301,15 +372,15 @@ class RichNoteTextController extends TextEditingController {
     _alignStylesLength(oldText.length);
 
     if (lineContent.trim().isEmpty) {
-      // Boş checkbox satırında tekrar Enter'a basıldı -> checkbox'ı kaldır.
+      // Boş checkbox veya bullet satırında tekrar Enter -> öneki kaldır.
       final nextText = oldText.replaceRange(prevLineStart, prefix, '');
       _charStyles.removeRange(prevLineStart, prefix);
       _commitProgrammaticValue(nextText, prevLineStart);
       return true;
     }
 
-    // Dolu checkbox satırında Enter -> alt satıra yeni checkbox ekle.
-    const continuation = '\n$uncheckedBoxPrefix';
+    // Dolu checkbox veya bullet satırında Enter -> alt satıra yeni önek ekle.
+    final continuation = '\n$continuationPrefix';
     final nextText = oldText.replaceRange(prefix, prefix, continuation);
     _charStyles.insertAll(
       prefix,

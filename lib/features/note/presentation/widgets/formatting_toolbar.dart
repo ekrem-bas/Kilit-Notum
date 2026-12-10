@@ -16,6 +16,8 @@ class FormattingToolbar extends StatelessWidget {
     required this.fontSize,
     required this.activeStyle,
     required this.alignment,
+    required this.isCheckboxActive,
+    required this.isBulletActive,
     required this.onDecreaseFont,
     required this.onIncreaseFont,
     required this.onToggleBold,
@@ -33,6 +35,8 @@ class FormattingToolbar extends StatelessWidget {
   final double fontSize;
   final SegmentStyle activeStyle;
   final NoteTextAlignment alignment;
+  final bool isCheckboxActive;
+  final bool isBulletActive;
   final VoidCallback onDecreaseFont;
   final VoidCallback onIncreaseFont;
   final VoidCallback onToggleBold;
@@ -85,6 +89,8 @@ class FormattingToolbar extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.gutterSm),
               ToolbarListGroup(
+                isCheckboxActive: isCheckboxActive,
+                isBulletActive: isBulletActive,
                 onAddTodo: onAddTodo,
                 onToggleBullet: onToggleBullet,
               ),

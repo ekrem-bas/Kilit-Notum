@@ -202,6 +202,8 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                     fontSize: note.fontSize,
                     activeStyle: _bodyController.activeStyle,
                     alignment: note.alignment,
+                    isCheckboxActive: _bodyController.isCurrentLineCheckbox,
+                    isBulletActive: _bodyController.isCurrentLineBullet,
                     onDecreaseFont: () =>
                         noteBloc.add(const NoteFontSizeDecreased()),
                     onIncreaseFont: () =>

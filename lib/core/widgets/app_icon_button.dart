@@ -12,6 +12,9 @@ class AppIconButton extends StatelessWidget {
     required this.onPressed,
     this.isActive = false,
     this.iconColor,
+    this.activeBackgroundColor,
+    this.activeForegroundColor,
+    this.activeBorderColor,
     this.iconSize = 20,
     this.size = 36,
   });
@@ -21,6 +24,9 @@ class AppIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isActive;
   final Color? iconColor;
+  final Color? activeBackgroundColor;
+  final Color? activeForegroundColor;
+  final Color? activeBorderColor;
   final double iconSize;
   final double size;
 
@@ -30,11 +36,14 @@ class AppIconButton extends StatelessWidget {
     final kilitTheme = context.kilitTheme;
 
     final resolvedBackground = isActive
-        ? kilitTheme.activeToolSurface
+        ? (activeBackgroundColor ?? kilitTheme.activeToolSurface)
         : Colors.transparent;
     final resolvedForeground = isActive
-        ? colorScheme.primary
+        ? (activeForegroundColor ?? colorScheme.primary)
         : (iconColor ?? colorScheme.onSurface);
+    final resolvedBorderColor = isActive
+        ? (activeBorderColor ?? activeForegroundColor ?? colorScheme.primary)
+        : Colors.transparent;
 
     return Tooltip(
       message: tooltip,
@@ -52,6 +61,10 @@ class AppIconButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: resolvedBackground,
               borderRadius: AppRadii.borderMd,
+              border: Border.all(
+                color: resolvedBorderColor,
+                width: 1.5,
+              ),
             ),
             alignment: Alignment.center,
             child: Icon(

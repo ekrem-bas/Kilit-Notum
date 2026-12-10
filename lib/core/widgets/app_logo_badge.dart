@@ -1,10 +1,9 @@
 import 'package:kilit_not/core/constants/app_strings.dart';
 import 'package:kilit_not/core/theme/app_radii.dart';
-import 'package:kilit_not/core/theme/app_spacing.dart';
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// KilitNot uygulama ikonunu kenarlıklı çerçeve içinde gösterir.
+/// KilitNot uygulama ikonunu yuvarlatılmış çerçeve içinde gösterir.
 class AppLogoBadge extends StatelessWidget {
   const AppLogoBadge({
     super.key,
@@ -23,10 +22,6 @@ class AppLogoBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.colorScheme.surfaceContainerLow,
         borderRadius: borderRadius,
-        border: Border.all(
-          color: context.colorScheme.outlineVariant,
-          width: AppSpacing.borderWidth,
-        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Image.asset(

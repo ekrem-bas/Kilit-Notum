@@ -6,7 +6,6 @@ import 'package:kilit_not/core/router/app_routes.dart';
 import 'package:kilit_not/core/theme/app_motion.dart';
 import 'package:kilit_not/core/theme/app_spacing.dart';
 import 'package:kilit_not/features/splash/presentation/widgets/splash_brand_section.dart';
-import 'package:kilit_not/features/splash/presentation/widgets/splash_ready_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Uygulama açılış ekranı; kısa bir geçişin ardından ana ekrana yönlendirir.
@@ -70,16 +69,8 @@ class _SplashPageState extends State<SplashPage> {
             duration: AppMotion.surfaceEnter,
             curve: AppMotion.surfaceEnterCurve,
             child: const SizedBox.expand(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox(height: AppSpacing.gutterSm),
-                  SplashBrandSection(),
-                  Padding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.gutterSm),
-                    child: SplashReadyFooter(),
-                  ),
-                ],
+              child: Center(
+                child: SplashBrandSection(),
               ),
             ),
           ),

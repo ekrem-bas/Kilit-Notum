@@ -10,10 +10,14 @@ import 'package:material_ui/material_ui.dart';
 class ToolbarListGroup extends StatelessWidget {
   const ToolbarListGroup({
     super.key,
+    required this.isCheckboxActive,
+    required this.isBulletActive,
     required this.onAddTodo,
     required this.onToggleBullet,
   });
 
+  final bool isCheckboxActive;
+  final bool isBulletActive;
   final VoidCallback onAddTodo;
   final VoidCallback onToggleBullet;
 
@@ -31,13 +35,18 @@ class ToolbarListGroup extends StatelessWidget {
           AppIconButton(
             icon: Icons.check_box_outlined,
             tooltip: AppStrings.addTodo,
+            isActive: isCheckboxActive,
             iconColor: colorScheme.secondary,
+            activeBackgroundColor: colorScheme.secondaryContainer,
+            activeForegroundColor: colorScheme.onSecondaryContainer,
+            activeBorderColor: colorScheme.secondary,
             onPressed: onAddTodo,
           ),
           const SizedBox(width: AppSpacing.gutterXs),
           AppIconButton(
             icon: Icons.format_list_bulleted_rounded,
             tooltip: AppStrings.bulletList,
+            isActive: isBulletActive,
             onPressed: onToggleBullet,
           ),
         ],

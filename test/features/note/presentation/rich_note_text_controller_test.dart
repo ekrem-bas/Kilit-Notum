@@ -216,5 +216,93 @@ void main() {
       expect(controller.toggleCheckboxCheckedAtCursorTap(), isTrue);
       expect(controller.text, '☐ Ekmek al');
     });
+
+    test('typing "- " at line start converts to bullet point', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: '-')],
+      );
+
+      controller.value = const TextEditingValue(
+        text: '- ',
+        selection: TextSelection.collapsed(offset: 2),
+      );
+
+      expect(controller.text, '• ');
+      expect(controller.selection.baseOffset, 2);
+
+      controller.value = const TextEditingValue(
+        text: '• İlk\n-',
+        selection: TextSelection.collapsed(offset: 7),
+      );
+      controller.value = const TextEditingValue(
+        text: '• İlk\n- ',
+        selection: TextSelection.collapsed(offset: 8),
+      );
+
+      expect(controller.text, '• İlk\n• ');
+      expect(controller.selection.baseOffset, 8);
+    });
+
+    test('typing "- " mid-sentence does not convert to bullet point', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: 'abc-')],
+      );
+
+      controller.value = const TextEditingValue(
+        text: 'abc- ',
+        selection: TextSelection.collapsed(offset: 5),
+      );
+
+      expect(controller.text, 'abc- ');
+    });
+
+    test('pressing Enter on non-empty bullet line inserts new bullet below', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: '• Elma')],
+      );
+
+      controller.value = const TextEditingValue(
+        text: '• Elma\n',
+        selection: TextSelection.collapsed(offset: 7),
+      );
+
+      expect(controller.text, '• Elma\n• ');
+      expect(controller.selection.baseOffset, 9);
+    });
+
+    test('pressing Enter on empty bullet line removes bullet cleanly', () {
+      final controller = RichNoteTextController(
+        initialSegments: const [StyledSegmentEntity(text: '• Elma\n• ')],
+      );
+
+      controller.value = const TextEditingValue(
+        text: '• Elma\n• \n',
+        selection: TextSelection.collapsed(offset: 10),
+      );
+
+      expect(controller.text, '• Elma\n');
+      expect(controller.selection.baseOffset, 7);
+    });
+
+    test('isCurrentLineCheckbox and isCurrentLineBullet track cursor line mode',
+        () {
+      final controller = RichNoteTextController(
+        initialSegments: const [
+          StyledSegmentEntity(text: 'Normal satır\n☐ Görev\n• Madde'),
+        ],
+      );
+
+      controller.selection = const TextSelection.collapsed(offset: 3);
+      expect(controller.isCurrentLineCheckbox, isFalse);
+      expect(controller.isCurrentLineBullet, isFalse);
+
+      controller.selection = const TextSelection.collapsed(offset: 16);
+      expect(controller.isCurrentLineCheckbox, isTrue);
+      expect(controller.isCurrentLineBullet, isFalse);
+
+      controller.selection = const TextSelection.collapsed(offset: 24);
+      expect(controller.isCurrentLineCheckbox, isFalse);
+      expect(controller.isCurrentLineBullet, isTrue);
+    });
   });
 }
