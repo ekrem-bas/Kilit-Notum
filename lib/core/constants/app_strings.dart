@@ -42,6 +42,7 @@ abstract final class AppStrings {
   static const String lockPreviewTooltip = 'Kilit ekranı önizlemesi';
   static const String widgetSettingsTooltip = 'Widget ayarları';
   static const String backTooltip = 'Geri dön';
+  static const String dismissKeyboard = 'Klavyeyi kapat';
 
   // Widget Ayarları
   static const String widgetSettingsTitle = 'Widget Ayarları';

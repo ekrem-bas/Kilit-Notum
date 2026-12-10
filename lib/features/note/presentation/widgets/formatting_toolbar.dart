@@ -1,5 +1,7 @@
+import 'package:kilit_not/core/constants/app_strings.dart';
 import 'package:kilit_not/core/theme/app_spacing.dart';
 import 'package:kilit_not/core/theme/app_theme_extension.dart';
+import 'package:kilit_not/core/widgets/app_icon_button.dart';
 import 'package:kilit_not/features/note/domain/entities/note_text_alignment.dart';
 import 'package:kilit_not/features/note/domain/entities/styled_segment_entity.dart';
 import 'package:kilit_not/features/note/presentation/widgets/toolbar_alignment_group.dart';
@@ -30,6 +32,8 @@ class FormattingToolbar extends StatelessWidget {
     required this.onSelectHighlight,
     required this.onAlignmentChanged,
     required this.onClearFormatting,
+    this.showKeyboardDismiss = false,
+    this.onDismissKeyboard,
   });
 
   final double fontSize;
@@ -49,6 +53,8 @@ class FormattingToolbar extends StatelessWidget {
   final ValueChanged<NoteHighlightColor> onSelectHighlight;
   final ValueChanged<NoteTextAlignment> onAlignmentChanged;
   final VoidCallback onClearFormatting;
+  final bool showKeyboardDismiss;
+  final VoidCallback? onDismissKeyboard;
 
   @override
   Widget build(BuildContext context) {
@@ -66,49 +72,70 @@ class FormattingToolbar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.gutterMd,
-            vertical: AppSpacing.gutterSm,
-          ),
-          child: Row(
-            children: [
-              ToolbarFontSizeGroup(
-                fontSize: fontSize,
-                onDecrease: onDecreaseFont,
-                onIncrease: onIncreaseFont,
+        child: Row(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutterMd,
+                  vertical: AppSpacing.gutterSm,
+                ),
+                child: Row(
+                  children: [
+                    ToolbarFontSizeGroup(
+                      fontSize: fontSize,
+                      onDecrease: onDecreaseFont,
+                      onIncrease: onIncreaseFont,
+                    ),
+                    const SizedBox(width: AppSpacing.gutterSm),
+                    ToolbarTextStyleGroup(
+                      activeStyle: activeStyle,
+                      onToggleBold: onToggleBold,
+                      onToggleItalic: onToggleItalic,
+                      onToggleUnderline: onToggleUnderline,
+                      onToggleStrikethrough: onToggleStrikethrough,
+                    ),
+                    const SizedBox(width: AppSpacing.gutterSm),
+                    ToolbarListGroup(
+                      isCheckboxActive: isCheckboxActive,
+                      isBulletActive: isBulletActive,
+                      onAddTodo: onAddTodo,
+                      onToggleBullet: onToggleBullet,
+                    ),
+                    const SizedBox(width: AppSpacing.gutterSm),
+                    ToolbarColorGroup(
+                      activeInk: activeStyle.inkColor,
+                      activeHighlight: activeStyle.highlightColor,
+                      onSelectInk: onSelectInk,
+                      onSelectHighlight: onSelectHighlight,
+                    ),
+                    const SizedBox(width: AppSpacing.gutterSm),
+                    ToolbarAlignmentGroup(
+                      alignment: alignment,
+                      onAlignmentChanged: onAlignmentChanged,
+                      onClearFormatting: onClearFormatting,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (showKeyboardDismiss && onDismissKeyboard != null) ...[
+              Container(
+                width: AppSpacing.borderWidth,
+                height: 24,
+                color: colorScheme.outlineVariant,
+              ),
+              const SizedBox(width: AppSpacing.gutterXs),
+              AppIconButton(
+                icon: Icons.keyboard_hide_rounded,
+                tooltip: AppStrings.dismissKeyboard,
+                iconColor: colorScheme.primary,
+                onPressed: onDismissKeyboard,
               ),
               const SizedBox(width: AppSpacing.gutterSm),
-              ToolbarTextStyleGroup(
-                activeStyle: activeStyle,
-                onToggleBold: onToggleBold,
-                onToggleItalic: onToggleItalic,
-                onToggleUnderline: onToggleUnderline,
-                onToggleStrikethrough: onToggleStrikethrough,
-              ),
-              const SizedBox(width: AppSpacing.gutterSm),
-              ToolbarListGroup(
-                isCheckboxActive: isCheckboxActive,
-                isBulletActive: isBulletActive,
-                onAddTodo: onAddTodo,
-                onToggleBullet: onToggleBullet,
-              ),
-              const SizedBox(width: AppSpacing.gutterSm),
-              ToolbarColorGroup(
-                activeInk: activeStyle.inkColor,
-                activeHighlight: activeStyle.highlightColor,
-                onSelectInk: onSelectInk,
-                onSelectHighlight: onSelectHighlight,
-              ),
-              const SizedBox(width: AppSpacing.gutterSm),
-              ToolbarAlignmentGroup(
-                alignment: alignment,
-                onAlignmentChanged: onAlignmentChanged,
-                onClearFormatting: onClearFormatting,
-              ),
             ],
-          ),
+          ],
         ),
       ),
     );

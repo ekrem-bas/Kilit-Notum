@@ -18,12 +18,14 @@ abstract final class HomeWidgetConfig {
   static const String noteTitleKey = 'kilit_not_title';
   static const String noteBodyKey = 'kilit_not_plain_body';
   static const String noteTimeKey = 'kilit_not_time_badge';
+  static const String widgetDirtyKey = 'kilit_not_widget_dirty';
 }
 
 /// Test edilebilirlik için `HomeWidget` eklentisi sarmalayıcısı.
 abstract interface class HomeWidgetClient {
   Future<void> setAppGroupId(String groupId);
   Future<void> saveWidgetData<T>(String id, T? data);
+  Future<T?> getWidgetData<T>(String id, {T? defaultValue});
   Future<void> updateWidget({
     required String androidName,
     String? iOSName,
@@ -39,6 +41,10 @@ class FlutterHomeWidgetClient implements HomeWidgetClient {
   @override
   Future<void> saveWidgetData<T>(String id, T? data) =>
       HomeWidget.saveWidgetData<T>(id, data);
+
+  @override
+  Future<T?> getWidgetData<T>(String id, {T? defaultValue}) =>
+      HomeWidget.getWidgetData<T>(id, defaultValue: defaultValue);
 
   @override
   Future<void> updateWidget({
@@ -96,6 +102,10 @@ class HomeWidgetSyncService implements LockWidgetSyncService {
         HomeWidgetConfig.noteTimeKey,
         payload['displayTimeBadge'] as String?,
       );
+      await _client.saveWidgetData<bool>(
+        HomeWidgetConfig.widgetDirtyKey,
+        false,
+      );
       await _updateAllWidgets();
     } on MissingPluginException {
       // Test veya desteklenmeyen platformlarda sessizce yoksay.
@@ -118,6 +128,39 @@ class HomeWidgetSyncService implements LockWidgetSyncService {
       // Test veya desteklenmeyen platformlarda sessizce yoksay.
     } on PlatformException {
       // Native widget henüz eklenmediyse ana uygulama akışını kesme.
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>?> consumePendingWidgetNoteUpdate() async {
+    if (kIsWeb) return null;
+    try {
+      await _ensureAppGroup();
+      final isDirty = await _client.getWidgetData<bool>(
+        HomeWidgetConfig.widgetDirtyKey,
+        defaultValue: false,
+      );
+      if (isDirty != true) return null;
+
+      final raw = await _client.getWidgetData<String>(
+        HomeWidgetConfig.notePayloadKey,
+      );
+      await _client.saveWidgetData<bool>(
+        HomeWidgetConfig.widgetDirtyKey,
+        false,
+      );
+      if (raw == null || raw.isEmpty) return null;
+
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) return decoded;
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      return null;
+    } on FormatException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
     }
   }
 }

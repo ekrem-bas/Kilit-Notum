@@ -22,7 +22,8 @@ class NoteEditorPage extends StatefulWidget {
   State<NoteEditorPage> createState() => _NoteEditorPageState();
 }
 
-class _NoteEditorPageState extends State<NoteEditorPage> {
+class _NoteEditorPageState extends State<NoteEditorPage>
+    with WidgetsBindingObserver {
   late final TextEditingController _titleController;
   late final RichNoteTextController _bodyController;
   late final FocusNode _bodyFocusNode;
@@ -30,6 +31,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final initialNote = context.read<NoteBloc>().state.note;
     _titleController = TextEditingController(text: initialNote.title);
     _bodyController = RichNoteTextController(
@@ -89,7 +91,25 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
   }
 
   @override
+  void didChangeMetrics() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      final noteBloc = context.read<NoteBloc>();
+      if (!noteBloc.state.hasUnsavedChanges) {
+        noteBloc.add(const NoteLoaded());
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _titleController.dispose();
     _bodyController.dispose();
     _bodyFocusNode.dispose();
@@ -108,7 +128,9 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             current.note.isEmpty &&
             (_titleController.text.isNotEmpty ||
                 _bodyController.text.isNotEmpty);
-        return justLoaded || wasCleared;
+        final syncedFromWidget =
+            previous.savedNote != current.savedNote && !current.hasUnsavedChanges;
+        return justLoaded || wasCleared || syncedFromWidget;
       },
       listener: (context, state) {
         _syncControllersFromNote(state.note);
@@ -129,70 +151,76 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                 onOpenSettings: () => context.push(AppRoutes.widgetSettings),
               ),
               Expanded(
-                child: Stack(
-                  children: [
-                    SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.pageMargin,
-                        AppSpacing.section,
-                        AppSpacing.pageMargin,
-                        AppSpacing.section,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          NoteMetaRow(
-                            date: note.updatedAt ?? DateTime.now(),
-                            fontSize: note.fontSize,
-                            reminderTime: note.reminderTime,
-                            canClear:
-                                !state.isEmptyNote || !state.savedNote.isEmpty,
-                            onPickReminderTime: () => _pickReminderTime(
-                              context,
-                              note.reminderTime,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                  child: Stack(
+                    children: [
+                      SingleChildScrollView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.pageMargin,
+                          AppSpacing.section,
+                          AppSpacing.pageMargin,
+                          AppSpacing.section,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            NoteMetaRow(
+                              date: note.updatedAt ?? DateTime.now(),
+                              fontSize: note.fontSize,
+                              reminderTime: note.reminderTime,
+                              canClear:
+                                  !state.isEmptyNote || !state.savedNote.isEmpty,
+                              onPickReminderTime: () => _pickReminderTime(
+                                context,
+                                note.reminderTime,
+                              ),
+                              onClearReminderTime: () => noteBloc.add(
+                                const NoteReminderTimeChanged(null),
+                              ),
+                              onClearNote: () =>
+                                  noteBloc.add(const NoteCleared()),
                             ),
-                            onClearReminderTime: () => noteBloc.add(
-                              const NoteReminderTimeChanged(null),
+                            const SizedBox(height: AppSpacing.gutterLg),
+                            NoteEditorBody(
+                              titleController: _titleController,
+                              bodyController: _bodyController,
+                              bodyFocusNode: _bodyFocusNode,
+                              fontSize: note.fontSize,
+                              alignment: note.alignment,
+                              todos: note.todos,
+                              isEmptyNote: state.isEmptyNote,
+                              onTitleChanged: (value) =>
+                                  noteBloc.add(NoteTitleChanged(value)),
+                              onBodyTap:
+                                  _bodyController.toggleCheckboxCheckedAtCursorTap,
+                              onStartWithTodo: _handleInsertInlineCheckbox,
+                              onTodoToggled: (id) =>
+                                  noteBloc.add(NoteTodoToggled(id)),
+                              onTodoTextChanged: (id, text) => noteBloc.add(
+                                NoteTodoTextChanged(todoId: id, text: text),
+                              ),
+                              onTodoDeleted: (id) =>
+                                  noteBloc.add(NoteTodoDeleted(id)),
                             ),
-                            onClearNote: () =>
-                                noteBloc.add(const NoteCleared()),
-                          ),
-                          const SizedBox(height: AppSpacing.gutterLg),
-                          NoteEditorBody(
-                            titleController: _titleController,
-                            bodyController: _bodyController,
-                            bodyFocusNode: _bodyFocusNode,
-                            fontSize: note.fontSize,
-                            alignment: note.alignment,
-                            todos: note.todos,
-                            isEmptyNote: state.isEmptyNote,
-                            onTitleChanged: (value) =>
-                                noteBloc.add(NoteTitleChanged(value)),
-                            onBodyTap:
-                                _bodyController.toggleCheckboxCheckedAtCursorTap,
-                            onStartWithTodo: _handleInsertInlineCheckbox,
-                            onTodoToggled: (id) =>
-                                noteBloc.add(NoteTodoToggled(id)),
-                            onTodoTextChanged: (id, text) => noteBloc.add(
-                              NoteTodoTextChanged(todoId: id, text: text),
-                            ),
-                            onTodoDeleted: (id) =>
-                                noteBloc.add(NoteTodoDeleted(id)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Positioned(
-                      left: AppSpacing.pageMargin,
-                      right: AppSpacing.pageMargin,
-                      bottom: AppSpacing.gutterLg,
-                      child: Center(
-                        child: SaveFeedbackToast(
-                          visible: state.showSaveFeedback,
+                          ],
                         ),
                       ),
-                    ),
-                  ],
+                      Positioned(
+                        left: AppSpacing.pageMargin,
+                        right: AppSpacing.pageMargin,
+                        bottom: AppSpacing.gutterLg,
+                        child: Center(
+                          child: SaveFeedbackToast(
+                            visible: state.showSaveFeedback,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               ListenableBuilder(
@@ -219,6 +247,9 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                     onAlignmentChanged: (alignment) =>
                         noteBloc.add(NoteAlignmentChanged(alignment)),
                     onClearFormatting: _bodyController.clearFormatting,
+                    showKeyboardDismiss: View.of(context).viewInsets.bottom > 0,
+                    onDismissKeyboard: () =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                   );
                 },
               ),

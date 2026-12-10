@@ -69,9 +69,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i987.HomeWidgetClient>(
       () => _i987.FlutterHomeWidgetClient(),
     );
-    gh.lazySingleton<_i182.GetNoteUseCase>(
-      () => _i182.GetNoteUseCase(gh<_i228.NoteRepository>()),
-    );
     gh.lazySingleton<_i697.SettingsRepository>(
       () => _i714.SettingsRepositoryImpl(gh<_i224.SettingsLocalDataSource>()),
     );
@@ -89,6 +86,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i766.ClearNoteUseCase>(
       () => _i766.ClearNoteUseCase(
+        gh<_i228.NoteRepository>(),
+        gh<_i759.LockWidgetSyncService>(),
+      ),
+    );
+    gh.lazySingleton<_i182.GetNoteUseCase>(
+      () => _i182.GetNoteUseCase(
         gh<_i228.NoteRepository>(),
         gh<_i759.LockWidgetSyncService>(),
       ),

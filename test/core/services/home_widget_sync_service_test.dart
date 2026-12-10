@@ -20,6 +20,16 @@ void main() {
         .thenAnswer((_) async {});
     when(() => client.saveWidgetData<String?>(any(), any()))
         .thenAnswer((_) async {});
+    when(() => client.saveWidgetData<bool>(any(), any()))
+        .thenAnswer((_) async {});
+    when(
+      () => client.getWidgetData<bool>(
+        any(),
+        defaultValue: any(named: 'defaultValue'),
+      ),
+    ).thenAnswer((_) async => false);
+    when(() => client.getWidgetData<String>(any()))
+        .thenAnswer((_) async => null);
     when(
       () => client.updateWidget(
         androidName: any(named: 'androidName'),
@@ -116,5 +126,32 @@ void main() {
       service.syncSettingsPayload({'isTransparentBackground': true}),
       completes,
     );
+  });
+
+  test('consumePendingWidgetNoteUpdate returns decoded payload and resets dirty flag',
+      () async {
+    final payload = {
+      'title': 'Akşam Planı',
+      'segments': [
+        {'text': '☑ Ekmek al'},
+      ],
+      'todos': <Map<String, dynamic>>[],
+    };
+    when(
+      () => client.getWidgetData<bool>(
+        HomeWidgetConfig.widgetDirtyKey,
+        defaultValue: false,
+      ),
+    ).thenAnswer((_) async => true);
+    when(() => client.getWidgetData<String>(HomeWidgetConfig.notePayloadKey))
+        .thenAnswer((_) async => jsonEncode(payload));
+
+    final result = await service.consumePendingWidgetNoteUpdate();
+
+    expect(result, isNotNull);
+    expect(result!['title'], 'Akşam Planı');
+    verify(
+      () => client.saveWidgetData<bool>(HomeWidgetConfig.widgetDirtyKey, false),
+    ).called(1);
   });
 }

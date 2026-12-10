@@ -207,6 +207,37 @@ void main() {
     },
   );
 
+  testWidgets(
+    'shows dismissKeyboard button when keyboard is open and unfocuses on tap',
+    (tester) async {
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+
+      await tester.pumpWidget(buildTestablePage());
+      await tester.pumpAndSettle();
+
+      final bodyFinder = find.widgetWithText(TextField, AppStrings.bodyHint);
+      await tester.tap(bodyFinder);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(bodyFinder).focusNode?.hasFocus,
+        isTrue,
+      );
+
+      final dismissBtn = find.byTooltip(AppStrings.dismissKeyboard);
+      expect(dismissBtn, findsOneWidget);
+
+      await tester.tap(dismissBtn);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(bodyFinder).focusNode?.hasFocus,
+        isFalse,
+      );
+    },
+  );
+
   testWidgets('renders cleanly in dark theme without overflow', (tester) async {
     await tester.pumpWidget(buildTestablePage(theme: AppTheme.dark));
     await tester.pumpAndSettle();
