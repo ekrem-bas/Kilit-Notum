@@ -63,10 +63,9 @@ class NoteAppBar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
+                      textAlign: TextAlign.left,
                       statusLabel,
                       style: textTheme.labelSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),

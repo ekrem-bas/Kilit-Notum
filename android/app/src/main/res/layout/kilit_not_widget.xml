@@ -5,11 +5,20 @@
     android:layout_height="match_parent">
 
     <ImageView
-        android:id="@+id/widget_bg_image"
+        android:id="@+id/widget_bg_fill"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
-        android:scaleType="fitXY" />
+        android:scaleType="fitXY"
+        android:src="@drawable/kilit_not_widget_fill" />
+
+    <ImageView
+        android:id="@+id/widget_bg_border"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/kilit_not_widget_border" />
 
     <LinearLayout
         android:id="@+id/widget_content"
@@ -31,6 +40,8 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
+                android:text="@string/app_name"
+                android:textColor="@color/widget_preview_title"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -40,7 +51,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:fontFamily="monospace"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <TextView
@@ -50,7 +62,9 @@
             android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:lineSpacingMultiplier="1.3"
-            android:maxLines="8"
+            android:maxLines="30"
+            android:text="@string/kilit_not_widget_description"
+            android:textColor="@color/widget_preview_muted"
             android:textSize="14sp" />
 
         <TextView
@@ -60,7 +74,7 @@
             android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:lineSpacingMultiplier="1.3"
-            android:maxLines="5"
+            android:maxLines="15"
             android:textSize="14sp"
             android:visibility="gone" />
     </LinearLayout>

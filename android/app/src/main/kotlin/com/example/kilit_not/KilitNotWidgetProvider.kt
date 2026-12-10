@@ -4,12 +4,9 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.Typeface
+import android.os.Bundle
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -19,15 +16,46 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
+import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
 class KilitNotWidgetProvider : HomeWidgetProvider() {
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        onUpdate(
+            context,
+            appWidgetManager,
+            intArrayOf(appWidgetId),
+            HomeWidgetPlugin.getData(context),
+        )
+    }
+
+    override fun onRestored(
+        context: Context,
+        oldWidgetIds: IntArray,
+        newWidgetIds: IntArray,
+    ) {
+        super.onRestored(context, oldWidgetIds, newWidgetIds)
+        onUpdate(
+            context,
+            AppWidgetManager.getInstance(context),
+            newWidgetIds,
+            HomeWidgetPlugin.getData(context),
+        )
+    }
 
     override fun onUpdate(
         context: Context,
@@ -55,11 +83,6 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
         }
 
         val palette = resolvePalette(isDark, isTransparent, backgroundOpacity)
-        val bgBitmap = createRoundedBackgroundBitmap(
-            context = context,
-            fillColor = palette.backgroundColor,
-            strokeColor = palette.borderColor,
-        )
 
         val rawTitle = noteJson?.optString("title", "")?.trim().orEmpty()
         val segments = noteJson?.optJSONArray("segments")
@@ -82,16 +105,20 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
                 MainActivity::class.java,
             )
             views.setOnClickPendingIntent(R.id.widget_root, launchIntent)
-            views.setImageViewBitmap(R.id.widget_bg_image, bgBitmap)
+
+            views.setInt(R.id.widget_bg_fill, "setColorFilter", palette.fillRgb)
+            views.setInt(R.id.widget_bg_fill, "setImageAlpha", palette.fillAlpha)
+            views.setInt(R.id.widget_bg_border, "setColorFilter", palette.borderRgb)
+            views.setInt(R.id.widget_bg_border, "setImageAlpha", palette.borderAlpha)
 
             views.setTextColor(R.id.widget_title, palette.foregroundColor)
             views.setTextColor(R.id.widget_time, palette.mutedColor)
             views.setTextColor(R.id.widget_body, palette.foregroundColor)
             views.setTextColor(R.id.widget_todos, palette.foregroundColor)
-            views.setFloat(R.id.widget_body, "setTextSize", fontSize)
+            views.setTextViewTextSize(R.id.widget_body, TypedValue.COMPLEX_UNIT_SP, fontSize)
 
             if (isEmpty) {
-                views.setTextViewText(R.id.widget_title, "KilitNot")
+                views.setTextViewText(R.id.widget_title, "Kilit Not")
                 views.setViewVisibility(R.id.widget_time, View.GONE)
                 views.setTextViewText(
                     R.id.widget_body,
@@ -102,7 +129,7 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
             } else {
                 views.setTextViewText(
                     R.id.widget_title,
-                    if (rawTitle.isNotEmpty()) rawTitle else "KilitNot",
+                    if (rawTitle.isNotEmpty()) rawTitle else "Kilit Not",
                 )
 
                 if (showTimeBadge && timeBadge.isNotEmpty()) {
@@ -112,9 +139,9 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
                     views.setViewVisibility(R.id.widget_time, View.GONE)
                 }
 
-                if (hasSegments) {
+                if (segments != null && segments.length() > 0) {
                     val bodySpan = buildStyledBody(
-                        segments = segments!!,
+                        segments = segments,
                         alignment = alignment,
                         showCompletedTodos = showCompletedTodos,
                         palette = palette,
@@ -129,9 +156,9 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
                     views.setViewVisibility(R.id.widget_body, View.GONE)
                 }
 
-                if (hasTodos) {
+                if (todos != null && todos.length() > 0) {
                     val todoSpan = buildTodosSpan(
-                        todos = todos!!,
+                        todos = todos,
                         showCompletedTodos = showCompletedTodos,
                         palette = palette,
                     )
@@ -373,8 +400,10 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
         return if (isTransparent) {
             if (isDark) {
                 WidgetPalette(
-                    backgroundColor = Color.argb(alphaInt, 0x1C, 0x1C, 0x18),
-                    borderColor = Color.parseColor("#57423D"),
+                    fillRgb = Color.parseColor("#1C1C18"),
+                    fillAlpha = alphaInt,
+                    borderRgb = Color.parseColor("#57423D"),
+                    borderAlpha = 255,
                     foregroundColor = Color.parseColor("#E6E2DC"),
                     mutedColor = Color.parseColor("#DEC0B9"),
                     secondaryColor = Color.parseColor("#95D4B3"),
@@ -387,8 +416,10 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
                 )
             } else {
                 WidgetPalette(
-                    backgroundColor = Color.argb(alphaInt, 0x31, 0x30, 0x2D),
-                    borderColor = Color.argb(64, 0xFF, 0xFF, 0xFF),
+                    fillRgb = Color.parseColor("#31302D"),
+                    fillAlpha = alphaInt,
+                    borderRgb = Color.parseColor("#FFFFFF"),
+                    borderAlpha = 64,
                     foregroundColor = Color.parseColor("#FFFFFF"),
                     mutedColor = Color.argb(204, 0xFF, 0xFF, 0xFF),
                     secondaryColor = Color.parseColor("#95D4B3"),
@@ -403,8 +434,10 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
         } else {
             if (isDark) {
                 WidgetPalette(
-                    backgroundColor = Color.parseColor("#1C1C18"),
-                    borderColor = Color.parseColor("#57423D"),
+                    fillRgb = Color.parseColor("#1C1C18"),
+                    fillAlpha = 255,
+                    borderRgb = Color.parseColor("#57423D"),
+                    borderAlpha = 255,
                     foregroundColor = Color.parseColor("#E6E2DC"),
                     mutedColor = Color.parseColor("#DEC0B9"),
                     secondaryColor = Color.parseColor("#95D4B3"),
@@ -417,8 +450,10 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
                 )
             } else {
                 WidgetPalette(
-                    backgroundColor = Color.parseColor("#F7F3ED"),
-                    borderColor = Color.parseColor("#DEC0B9"),
+                    fillRgb = Color.parseColor("#F7F3ED"),
+                    fillAlpha = 255,
+                    borderRgb = Color.parseColor("#DEC0B9"),
+                    borderAlpha = 255,
                     foregroundColor = Color.parseColor("#1C1C18"),
                     mutedColor = Color.parseColor("#57423D"),
                     secondaryColor = Color.parseColor("#2C694E"),
@@ -433,45 +468,11 @@ class KilitNotWidgetProvider : HomeWidgetProvider() {
         }
     }
 
-    private fun createRoundedBackgroundBitmap(
-        context: Context,
-        fillColor: Int,
-        strokeColor: Int,
-    ): Bitmap {
-        val density = context.resources.displayMetrics.density
-        val width = (320 * density).roundToInt().coerceAtLeast(160)
-        val height = (180 * density).roundToInt().coerceAtLeast(90)
-        val radius = 20f * density
-        val strokeWidth = 1f * density
-
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val rect = RectF(
-            strokeWidth / 2f,
-            strokeWidth / 2f,
-            width - strokeWidth / 2f,
-            height - strokeWidth / 2f,
-        )
-
-        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = fillColor
-            style = Paint.Style.FILL
-        }
-        canvas.drawRoundRect(rect, radius, radius, fillPaint)
-
-        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = strokeColor
-            style = Paint.Style.STROKE
-            this.strokeWidth = strokeWidth
-        }
-        canvas.drawRoundRect(rect, radius, radius, strokePaint)
-
-        return bitmap
-    }
-
     private data class WidgetPalette(
-        val backgroundColor: Int,
-        val borderColor: Int,
+        val fillRgb: Int,
+        val fillAlpha: Int,
+        val borderRgb: Int,
+        val borderAlpha: Int,
         val foregroundColor: Int,
         val mutedColor: Int,
         val secondaryColor: Int,

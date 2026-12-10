@@ -59,6 +59,7 @@ dev_dependencies:
   injectable_generator: ^3.1.4
   bloc_test: ^10.0.2
   mocktail: ^1.0.5
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -99,3 +100,12 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/app_icon.jpeg"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#FDFAF3"
+  adaptive_icon_foreground: "assets/images/app_icon.jpeg"
+  adaptive_icon_foreground_inset: 18
