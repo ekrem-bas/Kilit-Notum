@@ -34,24 +34,43 @@ android {
 
     val keystoreProperties = Properties()
     val keystorePropertiesFile = rootProject.file("key.properties")
-    val hasReleaseKeystore = keystorePropertiesFile.exists()
-    if (hasReleaseKeystore) {
+    val hasKeyPropertiesFile = keystorePropertiesFile.exists()
+    if (hasKeyPropertiesFile) {
         FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
     }
+
+    val envStoreFile = System.getenv("KEYSTORE_FILE")
+    val envStorePassword = System.getenv("KEYSTORE_PASSWORD")
+    val envKeyAlias = System.getenv("KEY_ALIAS")
+    val envKeyPassword = System.getenv("KEY_PASSWORD")
+    val hasEnvSigning = !envStoreFile.isNullOrBlank() &&
+        !envStorePassword.isNullOrBlank() &&
+        !envKeyAlias.isNullOrBlank() &&
+        !envKeyPassword.isNullOrBlank()
+
+    val hasReleaseKeystore = hasEnvSigning || hasKeyPropertiesFile
 
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-                val storeFilePath = keystoreProperties.getProperty("storeFile")
-                storeFile = if (storeFilePath != null) {
-                    val candidate = file(storeFilePath)
-                    if (candidate.exists()) candidate else rootProject.file(storeFilePath)
+                if (hasEnvSigning) {
+                    keyAlias = envKeyAlias
+                    keyPassword = envKeyPassword
+                    storePassword = envStorePassword
+                    val candidate = file(envStoreFile)
+                    storeFile = if (candidate.exists()) candidate else rootProject.file(envStoreFile)
                 } else {
-                    null
+                    keyAlias = keystoreProperties.getProperty("keyAlias")
+                    keyPassword = keystoreProperties.getProperty("keyPassword")
+                    val storeFilePath = keystoreProperties.getProperty("storeFile")
+                    storeFile = if (storeFilePath != null) {
+                        val candidate = file(storeFilePath)
+                        if (candidate.exists()) candidate else rootProject.file(storeFilePath)
+                    } else {
+                        null
+                    }
+                    storePassword = keystoreProperties.getProperty("storePassword")
                 }
-                storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
     }

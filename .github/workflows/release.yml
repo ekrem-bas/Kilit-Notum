@@ -67,19 +67,51 @@ jobs:
               exit 1
             fi
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/app/upload-keystore.jks
-            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' \
-              "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
-            echo "Release keystore configured successfully."
+            printf '%s\n' \
+              'import java.io.File;' \
+              'import java.security.KeyStore;' \
+              'import java.security.UnrecoverableKeyException;' \
+              'import java.util.Collections;' \
+              'public class VerifyKeystore {' \
+              '  public static void main(String[] args) throws Exception {' \
+              '    String path = System.getenv("VERIFY_KEYSTORE_PATH");' \
+              '    String storePass = System.getenv("KEYSTORE_PASSWORD");' \
+              '    String alias = System.getenv("KEY_ALIAS");' \
+              '    String keyPass = System.getenv("KEY_PASSWORD");' \
+              '    KeyStore ks = KeyStore.getInstance(new File(path), storePass.toCharArray());' \
+              '    if (!ks.containsAlias(alias)) {' \
+              '      System.err.println("::error::KEY_ALIAS not found in keystore. Available aliases: " + Collections.list(ks.aliases()));' \
+              '      System.exit(1);' \
+              '    }' \
+              '    try {' \
+              '      if (ks.getKey(alias, keyPass.toCharArray()) == null) {' \
+              '        System.err.println("::error::Key returned null for KEY_ALIAS.");' \
+              '        System.exit(1);' \
+              '      }' \
+              '    } catch (UnrecoverableKeyException e) {' \
+              '      System.err.println("::error::KEY_PASSWORD is incorrect for this alias.");' \
+              '      System.exit(1);' \
+              '    }' \
+              '    System.out.println("Release keystore, alias, and key password verified successfully.");' \
+              '  }' \
+              '}' > /tmp/VerifyKeystore.java
+            VERIFY_KEYSTORE_PATH="android/app/upload-keystore.jks" java /tmp/VerifyKeystore.java
+            rm -f /tmp/VerifyKeystore.java
           else
             echo "::warning::Signing secrets are not configured; building with debug key."
           fi
 
       - name: Build release APK
+        env:
+          KEYSTORE_FILE: upload-keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: flutter build apk --release --build-name="${{ steps.version.outputs.version_name }}"
 
       - name: Clean up signing files
         if: always()
-        run: rm -f android/app/upload-keystore.jks android/key.properties
+        run: rm -f android/app/upload-keystore.jks android/key.properties /tmp/VerifyKeystore.java
 
       - name: Rename APK
         run: |
